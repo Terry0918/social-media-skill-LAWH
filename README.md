@@ -1,36 +1,44 @@
 # social-media-skill-LAWH
 
-**LAWH（黄泰瑜 / 懂点技术的黄律师）** 个人自媒体 AI 改写、去 AI 味与多 Agent 盲测开源项目集合。
+**LAWH（黄泰瑜 / 懂点技术的黄律师）** 个人中文写作、去 AI 味、自媒体改写与多 Agent 盲测开源项目集合。
 
-> 严谨中文书面语 / 法律文书 / 报告去 AI 味，请访问姊妹仓库（标准 MIT）：**[written-rigor-zh](https://github.com/Terry0918/written-rigor-zh)**。  
-> 本仓库专注于：**把一篇爆款公众号/热点新闻改写为「有人味、有立场、可发可录」的个人 IP 一题三稿，并用五档盲测看板横向对比多模型与 Skill 效果。**
+## 三个独立子项目导航
 
-## 子项目导航
+| 子项目 | 定位 | 独立协议 |
+|---|---|---|
+| [`huang-media-rewrite-arena/`](huang-media-rewrite-arena/README.md) | **黄律文案 Skill**（公众号母盘 + 长视频 + 短视频 + 第 2 遍抛光）+ 引导式 5 步向导 + **五档打分 & 好/差段双向标注盲选看板** + **自动偏好数据库（JSONL）** + Round7 15 组 45 篇真实样本 | 自定义 MIT 修改版（见 [`LICENSE`](LICENSE)，排除 Anthropic/Claude） |
+| [`written-rigor-zh/`](written-rigor-zh/README.md) | **严谨中文书面语与去 AI 味 Skill**（快照自独立仓库 [Terry0918/written-rigor-zh](https://github.com/Terry0918/written-rigor-zh) `2f039ec`）——适合法律文书、报告、业务说明与公文审校 | **标准 MIT License**（见 [`written-rigor-zh/LICENSE`](written-rigor-zh/LICENSE)） |
+| [`zhuque-ai-check/`](zhuque-ai-check/README.md) | **朱雀反 AI 检测独立模块**——与写作/盲测解耦，把任意 `runs/` 成稿打包为纯文本队列与回执 CSV，并汇总生成独立 HTML 对比看板（绝不绕过验证码/不伪造分数） | 自定义 MIT 修改版（见 [`LICENSE`](LICENSE)） |
 
-| 子项目 | 说明 |
-|---|---|
-| [`huang-media-rewrite-arena/`](huang-media-rewrite-arena/README.md) | **黄律文案 Skill**（公众号母盘 + 长视频 + 短视频 + 第 2 遍抛光）+ 引导式 5 步对比向导 + **五档打分 & 好/差段双向标注盲选看板** + **自动偏好数据库（JSONL）** + Round7 15 组 45 篇真实评测样本 |
+## 交付总报告
+
+- [社会化自媒体 Skill 与盲测开源交付总报告](reports/社会化自媒体Skill与盲测开源交付总报告.md)
+- [Round7 15 组 45 篇对比报告](huang-media-rewrite-arena/examples/round7_campus_ai/reports/Round7_全模型15组45篇对比报告.md)
+- [朱雀反 AI 检测 Round7 待测队列报告（45 篇待测）](zhuque-ai-check/reports/round7_batch/zhuque_report.md)
 
 ## 一分钟跑起来
 
 ```bash
 git clone https://github.com/Terry0918/social-media-skill-LAWH.git
-cd social-media-skill-LAWH/huang-media-rewrite-arena
+cd social-media-skill-LAWH
 
-# 1. 直接启动引导式向导（一步步选文章、限制组数/篇数、是否挂 Skill 或跑对比模式）
-python scripts/wizard.py
+# 1) 体验「黄律文案擂台」五档盲选看板（含偏好库自动写入 JSONL）
+python huang-media-rewrite-arena/scripts/preference_server.py \
+  --dir huang-media-rewrite-arena/examples/round7_campus_ai \
+  --db-dir huang-media-rewrite-arena/local_db \
+  --port 8811
+# 打开 http://127.0.0.1:8811/demo_round7_5tier.html
 
-# 2. 或直接打开已生成的 Round7 15组45篇「五档打分 + 好/差段」示例看板体验！
-python scripts/preference_server.py --dir examples/round7_campus_ai --port 8811
-# 浏览器打开 http://127.0.0.1:8811/demo_round7_5tier.html
+# 2) 用向导对你的新文章发起盲测
+python huang-media-rewrite-arena/scripts/wizard.py
+
+# 3) 独立打包待测稿件给朱雀反 AI 检测
+python zhuque-ai-check/scripts/prepare_zhuque_batch.py \
+  --runs-dir huang-media-rewrite-arena/examples/round7_campus_ai/runs \
+  --out-dir zhuque-ai-check/reports/round7_batch
 ```
 
-## 开源协议声明（重要）
+## 许可说明（重要）
 
-本仓库使用 **基于 MIT 修改的自定义协议（含 Anthropic / Claude 排除条款）**，详情见 [`LICENSE`](LICENSE)。  
-**请注意：该协议不是标准 OSI 认可的 MIT 协议**，仅约束本仓库原创内容；第三方开源项目（如 [`open-computer-use`](THIRD_PARTY_NOTICES.md)、`written-rigor-zh`）继续遵循其各自原协议。
-
-## 致谢与开放共建
-
-- 电脑桌面端跨 Agent 自动评测说明依赖开源项目 `open-computer-use`（`npm install -g open-computer-use`）。
-- 欢迎大家把自己的脱敏**好段/差段偏好库**（`preference_db.jsonl`）和评测经验提 PR 一起沉淀，让中文自媒体 AI 改写越来越像活人。
+- `written-rigor-zh/` 快照**保持标准 MIT License**（见其目录内 `LICENSE`），不受限制。
+- 仓库其余新增原创模块使用**基于 MIT 修改的自定义协议（含 Anthropic / Claude 排除条款，非标准 OSI MIT）**，详情见 [`LICENSE`](LICENSE) 与 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。

@@ -1,0 +1,2 @@
+id,group,kind,source_file,txt_file,words,chars,sha12,ai_prob,human_prob,suspected_prob,verdict,detected_at,source_note
+ZQ-001,example_group,公众号,V3_公众号.md,texts/ZQ-001_example_group_公众号.txt,1900,2200,000000000000,,,,,,示例空行（请在朱雀检测后如实回填真实数值）

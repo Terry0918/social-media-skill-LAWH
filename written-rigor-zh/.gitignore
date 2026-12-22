@@ -1,0 +1,15 @@
+.DS_Store
+Thumbs.db
+__pycache__/
+*.py[cod]
+*.log
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+build/
+.idea/
+.vscode/
+expression-library.local.md
+personal/
