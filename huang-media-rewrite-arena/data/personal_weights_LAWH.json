@@ -1,0 +1,34 @@
+﻿{
+  "schema": "lawh-style-weights-v1",
+  "owner": "LAWH（黄泰瑜 / 懂点技术的黄律师）",
+  "updated_at": "2026-12-22",
+  "status": "published_public_showcase",
+  "sample_basis": {
+    "round6_good_paragraphs": 22,
+    "round7_rated_articles": 45,
+    "round7_good_paragraphs": 61,
+    "round7_bad_paragraphs": 75
+  },
+  "recommended_defaults": {
+    "dsh_deepseek_model": "deepseek/deepseek-flash",
+    "dsh_deepseek_display_name": "DeepSeek V4.1 Flash（DSH 首选最新官方 Flash，替代旧 v4-flash）",
+    "top_observed_workflow": "ZCode UI + Skill（多轮读写回读自检、克制自然语气，Round7 均分 4.33/5）",
+    "most_stable_cold_start": "Gemini Carbon (High) + Skill（均分 3.67/5，净好差 +9 全场最高）"
+  },
+  "positive_weights": [
+    { "feature": "concrete_numbers", "label": "具体数字/金额/时间", "good_rate": 0.41, "bad_rate": 0.16, "ratio": 2.56, "weight": "+3" },
+    { "feature": "direct_quotes", "label": "带引号原话/鲜活对白", "good_rate": 0.31, "bad_rate": 0.13, "ratio": 2.38, "weight": "+3" },
+    { "feature": "natural_hedge_in_sentence", "label": "句内轻量合规条件词（可能/取决于/据回忆）", "good_rate": 0.33, "bad_rate": 0.21, "ratio": 1.57, "weight": "+2" },
+    { "feature": "you_dialogue", "label": "面对面对话感（你字）", "good_avg": 0.61, "bad_avg": 0.39, "ratio": 1.56, "weight": "+2" },
+    { "feature": "question_mark", "label": "自然反问/停顿", "good_rate": 0.25, "bad_rate": 0.16, "ratio": 1.56, "weight": "+1" },
+    { "feature": "multi_pass_edit", "label": "多轮回读自检润色（克制去套话）", "note": "ZCode UI 4.33 显著领先同底模单轮 2.00-2.33", "weight": "+3" }
+  ],
+  "negative_weights_and_demotions": [
+    { "feature": "ai_flavor_cliche", "label": "AI味重（机械套路与伪口语）", "bad_hits": 63, "bad_share": 0.84, "weight": "-4" },
+    { "feature": "verbose_disclaimer", "label": "单开段落写啰嗦免责/声明非亲历", "bad_hits": 16, "bad_share": 0.21, "weight": "-3" },
+    { "feature": "news_lead", "label": "播报腔开头（昨天某人发文/随着AI发展）", "bad_hits": 11, "bad_share": 0.15, "weight": "-2" },
+    { "feature": "formulaic_cta", "label": "公式化收尾（评论区说说/关注不迷路）", "good_rate": 0.0, "bad_rate": 0.09, "weight": "-2" },
+    { "feature": "old_forced_catchphrases", "label": "旧 Skill 强制口号词（被模型机械复读反噬）", "items": ["踩一脚刹车", "拉通看下来，这事至少有三笔账", "可接下来这件事才是关键", "最后，我作为律师", "关注不迷路"], "weight": "-3" },
+    { "feature": "old_sharp_verbs_counter", "label": "旧狠词计数指标", "good_avg": 0.49, "bad_avg": 0.49, "ratio": 1.0, "note": "零区分度，不再作为好坏标准", "weight": "0 (deprecated)" }
+  ]
+}
