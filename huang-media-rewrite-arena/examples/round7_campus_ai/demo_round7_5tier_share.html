@@ -91,8 +91,10 @@ th { background:#faf9f5; font-weight:600; white-space:nowrap; }
   <div class="top-inner">
     <div class="brand">分享预测 · 黄律文案擂台 · Round7（15组匿名） <small>匿名独立洗牌 · 零来源零揭晓数据</small></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button id="toggleRulesBtn">规则与词库</button>
       <button id="toggleSrcBtn">对照台账</button>
       <button id="summaryBtn">汇总 & 导出</button>
+      <button id="exportPngBtn">导出长图 PNG</button>
       <button id="exportJsonlBtn">导出偏好 JSONL</button>
       <button id="exportMdBtn" class="primary">导出报告 MD</button>
     </div>
@@ -107,6 +109,20 @@ th { background:#faf9f5; font-weight:600; white-space:nowrap; }
     <span><b>步骤 5</b> 评完点「汇总 & 导出」保存或分享结果</span>
     <span id="syncPill" class="sync-pill">偏好库：本机缓存</span>
   </div>
+  <div id="rulesPanel" class="panel" style="display:none;margin-bottom:12px;font-size:13px;">
+    <h3 style="margin:0 0 6px;">评分规则与体检词库说明（透明可调）</h3>
+    <ul style="margin:4px 0 10px;padding-left:18px;line-height:1.8;">
+      <li><b>对话（你×）</b>：正文中「你」字出现次数，衡量有没有面对面和读者说话（实测正权重 1.56×）。</li>
+      <li><b>狠词（狠×）</b>：早期主观动作/情绪词（如踩一脚刹车、拉通看、稳不过）。<b>Round7 实测区分度 1.00×（已失效降权）</b>，部分口号词还被模型机械复读造成 AI 味。</li>
+      <li><b>禁用词（禁）</b>：AI 腔调套话与低级错误（默认含：不是…而是…、值得注意的是、赋能、抓手、闭环、毋庸置疑、总而言之、希望对大家有帮助、大家好、今天我们来聊聊、交给人AI）。</li>
+      <li><b>差段否定原因</b>：8 个预设标签 + 每段下方支持<b>手动输入「其他原因」</b>，会实时写入偏好 JSONL 与自动生成的 Markdown 报告。</li>
+    </ul>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+      <label><b>自定义追加禁用词（逗号分隔）：</b></label>
+      <input id="customBannedInput" style="flex:1;min-width:200px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;" placeholder="例如：踩一脚刹车, 关注不迷路, 作为律师">
+      <button id="applyRulesBtn">应用并重算</button>
+    </div>
+  </div>
   <div id="app"></div>
 </div>
 <div class="toast" id="toast"></div>
@@ -117,7 +133,7 @@ const STORE_KEY = "lawh-arena-5tier-v1-share";
 const TIERS = [[5,"最好"],[4,"很好"],[3,"一般"],[2,"较差"],[1,"差"]];
 const TIER_LABEL = {5:"最好",4:"很好",3:"一般",2:"较差",1:"差"};
 let state = loadState();
-let view = { mode:"track", trackId:DATA.tracks[0].id, letter:DATA.tracks[0].items[0].letter, showSrc:false };
+let view = { mode:"track", trackId:DATA.tracks[0].id, letter:DATA.tracks[0].items[0].letter, showSrc:false, showRules:false };
 let SECRET = null;
 
 function loadState() {
@@ -140,7 +156,9 @@ function buildPrefRecords() {
   });
   Object.values(state.bad || {}).forEach(x => {
     const model = secAll ? (secAll.tracks[x.trackId]?.[x.letter]?.label || "") : "";
-    recs.push({ schema:"lawh-pref-v1", type:"bad_paragraph", track:x.trackId, kind:x.kind||"", letter:x.letter, model_label:model, paragraph_index:x.idx+1, reason_tags:x.tags||[], text:x.text, ts:new Date().toISOString() });
+    const tags = [...(x.tags||[])];
+    if ((x.other_reason||"").trim()) tags.push("其他:" + x.other_reason.trim());
+    recs.push({ schema:"lawh-pref-v1", type:"bad_paragraph", track:x.trackId, kind:x.kind||"", letter:x.letter, model_label:model, paragraph_index:x.idx+1, reason_tags:tags, other_reason:x.other_reason||"", text:x.text, ts:new Date().toISOString() });
   });
   return recs;
 }
@@ -202,6 +220,12 @@ function toggleBadTag(tid, letter, idx, tag) {
   state.bad[k].tags = arr;
   saveState(); render();
 }
+function setBadOther(tid, letter, idx, val) {
+  const k = `${tid}::${letter}::${idx}`;
+  if (!state.bad[k]) return;
+  state.bad[k].other_reason = val;
+  saveState();
+}
 function setNote(tid, letter, val) { state.notes[`${tid}::${letter}`] = val; saveState(); }
 function resetAll() { if (!confirm("确定清空本页所有五档评分、好/差段和评语？")) return; state = { tiers:{}, good:{}, bad:{}, notes:{}, revealed:false }; saveState(); render(); }
 function openTrack(tid) { const tr = DATA.tracks.find(x => x.id === tid); view.mode="track"; view.trackId=tid; view.letter=tr?.items[0]?.letter||"A"; render(); }
@@ -228,13 +252,15 @@ function renderTrackView() {
   const parasHtml = item.paras.map((p,i) => {
     const k = `${tr.id}::${item.letter}::${i}`;
     const isG = !!state.good[k], isB = !!state.bad[k];
-    const bTags = isB ? `<div class="bad-tags">${DATA.badTags.map(t => `<span class="btag ${(state.bad[k].tags||[]).includes(t)?'on':''}" onclick="toggleBadTag('${tr.id}','${item.letter}',${i},'${t}')">${t}</span>`).join("")}</div>` : "";
+    const bTags = isB ? `<div class="bad-tags">${DATA.badTags.map(t => `<span class="btag ${(state.bad[k].tags||[]).includes(t)?'on':''}" onclick="toggleBadTag('${tr.id}','${item.letter}',${i},'${t}')">${t}</span>`).join("")}<input style="flex:1;min-width:150px;padding:2px 7px;font-size:11.5px;border:1px solid #fca5a5;border-radius:999px;" placeholder="其他原因（手动输入）" value="${esc(state.bad[k].other_reason||'')}" oninput="setBadOther('${tr.id}','${item.letter}',${i},this.value)"></div>` : "";
+    const extraHits = (state.customBanned||[]).filter(w => p.text.includes(w));
+    const extraBadge = extraHits.length ? `<div style="margin-top:4px;font-size:11px;color:#b45309;">自定义命中：${esc(extraHits.join("、"))}</div>` : "";
     const inner = p.kind==="h2" ? `<h2>${esc(p.text)}</h2>` : p.kind==="h3" ? `<h3>${esc(p.text)}</h3>` : `<p>${esc(p.text)}</p>`;
     return `<div class="para ${isG?'good':isB?'bad':''}">
       <div class="p-actions">
         <button class="pbtn ${isG?'g-on':''}" onclick="toggleGood('${tr.id}','${item.letter}',${i})">${isG?'★ 好段':'☆ 喜欢'}</button>
         <button class="pbtn ${isB?'b-on':''}" onclick="toggleBad('${tr.id}','${item.letter}',${i})">${isB?'✕ 差段':'✕ 不喜欢'}</button>
-      </div>${inner}${bTags}</div>`;
+      </div>${inner}${extraBadge}${bTags}</div>`;
   }).join("");
   const srcHtml = view.showSrc ? `<div class="panel src-panel"><div style="font-weight:700;margin-bottom:8px;">公开事实台账与红线</div><pre>${esc(tr.source)}</pre></div>` : "";
   const revHtml = sec ? `<div class="reveal-inline"><strong>${item.letter} = ${esc(sec.label)}</strong>（${esc(sec.family)}）· 底模：<code>${esc(sec.served)}</code> · SHA：<code>${esc(sec.sha12)}</code></div>` : "";
@@ -261,7 +287,7 @@ function renderSummaryView() {
   let detailHtml = "";
   if (secAll) {  }
   const gHtml = gList.length ? gList.map(x => `<div class="kept-item good"><div style="font-size:11.5px;color:var(--muted);margin-bottom:3px;">${esc(x.label)} · ${x.letter}${secAll?' / '+esc(secAll.tracks[x.trackId]?.[x.letter]?.label||''):''} · 第${x.idx+1}段</div>${esc(x.text)}</div>`).join("") : `<p style="color:var(--muted);margin:0;">暂无好段标注。</p>`;
-  const bHtml = bList.length ? bList.map(x => `<div class="kept-item bad"><div style="font-size:11.5px;color:#991b1b;margin-bottom:3px;">${esc(x.label)} · ${x.letter}${secAll?' / '+esc(secAll.tracks[x.trackId]?.[x.letter]?.label||''):''} · 第${x.idx+1}段 ${(x.tags||[]).length?'｜原因：'+esc(x.tags.join('、')):''}</div>${esc(x.text)}</div>`).join("") : `<p style="color:var(--muted);margin:0;">暂无差段标注。</p>`;
+  const bHtml = bList.length ? bList.map(x => `<div class="kept-item bad"><div style="font-size:11.5px;color:#991b1b;margin-bottom:3px;">${esc(x.label)} · ${x.letter}${secAll?' / '+esc(secAll.tracks[x.trackId]?.[x.letter]?.label||''):''} · 第${x.idx+1}段 ${(x.tags||[]).length || x.other_reason ?'｜原因：'+esc([...(x.tags||[]), ...(x.other_reason?['其他:'+x.other_reason]:[])].join('、')):''}</div>${esc(x.text)}</div>`).join("") : `<p style="color:var(--muted);margin:0;">暂无差段标注。</p>`;
   return `${renderTrackStrip()}
     <div class="panel" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
       <div><strong>总评与偏好库汇总</strong> · 已评 <b>${ratedCnt}/${totalCnt}</b> 篇 · 好段 <b style="color:#15803d;">${gList.length}</b> · 差段 <b style="color:#b91c1c;">${bList.length}</b> · 状态：<b>${secAll?'已揭晓':'匿名保密中'}</b></div>
@@ -272,10 +298,72 @@ function renderSummaryView() {
     <div class="panel" style="margin-top:12px;"><h3 style="margin-top:0;color:#b91c1c;">我不喜欢的差段与原因（${bList.length}）</h3>${bHtml}</div>`;
 }
 function render() {
+  document.getElementById("toggleRulesBtn").className = view.showRules ? "active" : "";
+  document.getElementById("rulesPanel").style.display = view.showRules ? "block" : "none";
   document.getElementById("toggleSrcBtn").className = view.showSrc ? "active" : "";
   document.getElementById("summaryBtn").className = view.mode==="summary" ? "active" : "";
   document.getElementById("app").innerHTML = view.mode==="summary" ? renderSummaryView() : renderTrackView();
 }
+function exportLongImage() {
+  const secAll = null;
+  const items = [];
+  if (secAll) {
+    Object.values(secAll.groups).forEach(g => {
+      const scores = [], byK = {};
+      DATA.tracks.forEach(t => {
+        const m = t.items.find(it => secAll.tracks[t.id]?.[it.letter]?.key === g.key);
+        if (!m) return;
+        const lv = state.tiers[`${t.id}::${m.letter}`];
+        if (lv) { scores.push(lv); byK[t.kind] = lv; }
+      });
+      const avg = scores.length ? scores.reduce((a,b)=>a+b,0)/scores.length : 0;
+      const gC = Object.values(state.good).filter(x => secAll.tracks[x.trackId]?.[x.letter]?.key === g.key).length;
+      const bC = Object.values(state.bad).filter(x => secAll.tracks[x.trackId]?.[x.letter]?.key === g.key).length;
+      items.push({ label: g.label, sub: `${g.routing?.served||""} · 好${gC}/差${bC}`, avg, byK, net: gC-bC });
+    });
+    items.sort((a,b) => (b.avg-a.avg)||(b.net-a.net));
+  } else {
+    DATA.tracks.forEach(t => t.items.forEach(it => {
+      const lv = state.tiers[`${t.id}::${it.letter}`];
+      if (lv) items.push({ label: `${t.label} · ${it.letter}`, sub: `${it.words}字`, avg: lv, byK: {}, net: 0 });
+    }));
+  }
+  const W = 1080, rh = 82, H = 260 + Math.max(items.length, 1) * rh + 160;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const c = cv.getContext("2d");
+  c.fillStyle = "#f6f4ef"; c.fillRect(0,0,W,H);
+  c.fillStyle = "#1e2328"; c.fillRect(36,30,W-72,185);
+  c.fillStyle = "#d97706"; c.font = "bold 20px sans-serif"; c.fillText("LAWH · SOCIAL MEDIA SKILL ARENA", 72, 72);
+  c.fillStyle = "#fff"; c.font = "bold 40px sans-serif"; c.fillText(document.title.slice(0,22), 72, 128);
+  c.fillStyle = "#d1d5db"; c.font = "22px sans-serif"; c.fillText(`已评 ${Object.keys(state.tiers).length} 篇 · 好段 ${Object.keys(state.good).length} · 差段 ${Object.keys(state.bad).length}`, 72, 178);
+  let y = 248;
+  items.forEach((it, i) => {
+    c.fillStyle = i===0 ? "#fff7ed" : (i%2===0 ? "#ffffff" : "#f8fafc");
+    c.fillRect(36, y, W-72, rh-8);
+    c.fillStyle = i<3 ? "#b84a39" : "#6b7280";
+    c.fillRect(54, y+16, 48, 40);
+    c.fillStyle = "#fff"; c.font = "bold 20px sans-serif"; c.fillText(`#${i+1}`, 64, y+43);
+    c.fillStyle = "#1e2328"; c.font = "bold 22px sans-serif"; c.fillText(it.label.slice(0,26), 120, y+34);
+    c.fillStyle = "#666d74"; c.font = "17px sans-serif"; c.fillText(it.sub.slice(0,40), 120, y+60);
+    c.fillStyle = "#e5e7eb"; c.fillRect(820, y+46, 170, 12);
+    c.fillStyle = i===0 ? "#b84a39" : "#1d4ed8"; c.fillRect(820, y+46, Math.max(6, 170*(it.avg/5)), 12);
+    c.fillStyle = i===0 ? "#b84a39" : "#1e2328"; c.font = "bold 26px sans-serif"; c.fillText(`${it.avg.toFixed(2)} / 5`, 820, y+34);
+    y += rh;
+  });
+  c.fillStyle = "#4b5563"; c.font = "bold 20px sans-serif"; c.fillText("github.com/Terry0918/social-media-skill-LAWH", 54, y+52);
+  c.fillStyle = "#6b7280"; c.font = "17px sans-serif"; c.fillText("五档评分（最好5 / 很好4 / 一般3 / 较差2 / 差1）· 适合发公众号或竖屏视频", 54, y+86);
+  cv.toBlob(blob => {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "黄律文案擂台_榜单长图_1080w.png"; a.click(); URL.revokeObjectURL(a.href);
+    toast("已导出 1080px 竖屏榜单长图 PNG");
+  }, "image/png");
+}
+document.getElementById("toggleRulesBtn").onclick = () => { view.showRules = !view.showRules; render(); };
+document.getElementById("applyRulesBtn").onclick = () => {
+  const raw = document.getElementById("customBannedInput").value || "";
+  state.customBanned = raw.split(/[,，、\n]+/).map(s=>s.trim()).filter(Boolean);
+  saveState(); toast(`已应用 ${state.customBanned.length} 个自定义词`); render();
+};
+document.getElementById("exportPngBtn").onclick = exportLongImage;
 function download(name, text, mime) {
   const blob = new Blob([text], { type:mime });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); URL.revokeObjectURL(a.href);
@@ -299,7 +387,10 @@ document.getElementById("exportMdBtn").onclick = () => {
   md += `\n## 二、好段收藏（${Object.keys(state.good).length}）\n`;
   Object.values(state.good).forEach(x => md += `- [${x.label} · ${x.letter} · 第${x.idx+1}段] ${x.text}\n`);
   md += `\n## 三、差段标注（${Object.keys(state.bad).length}）\n`;
-  Object.values(state.bad).forEach(x => md += `- [${x.label} · ${x.letter} · 第${x.idx+1}段 | 原因：${(x.tags||[]).join("、")||"未选"}] ${x.text}\n`);
+  Object.values(state.bad).forEach(x => {
+    const reasons = [...(x.tags||[]), ...(x.other_reason?['其他:'+x.other_reason]:[])].join("、")||"未选";
+    md += `- [${x.label} · ${x.letter} · 第${x.idx+1}段 | 原因：${reasons}] ${x.text}\n`;
+  });
   download("五档盲选评价与偏好报告.md", md, "text/markdown;charset=utf-8");
 };
 render();
