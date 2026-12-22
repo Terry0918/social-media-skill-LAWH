@@ -11,7 +11,7 @@
 | 子项目 | 核心能力 | 协议 |
 |---|---|---|
 | **`huang-media-rewrite-arena/`** | 黄律文案 Skill（公众号母盘 + 长视频 + 短视频 + 第 2 遍抛光）、5 步引导向导 `wizard.py`、五档盲选看板（`最好 5 → 差 1`）+ 好/差段双向标注 + 8 个差段标签、自动偏好数据库接收器 `preference_server.py`（`local_db/preference_db.jsonl`）、Round6 22 条好段偏好种子 `data/preference_seed.jsonl`、Round7 15 组 45 篇真实样本 | 自定义 MIT 修改版（根 `LICENSE`，排除 Anthropic/Claude） |
-| **`written-rigor-zh/`** | 快照自独立开源仓库 [Terry0918/written-rigor-zh](https://github.com/Terry0918/written-rigor-zh)（commit `2f039ec`）——严谨中文书面语、法律文书/业务报告去 AI 味与交付质量 Skill | **标准 MIT License**（保留 `written-rigor-zh/LICENSE`） |
+| **`written-rigor-zh/`** | 源自同作者 [Terry0918/written-rigor-zh](https://github.com/Terry0918/written-rigor-zh)（`2f039ec`）——严谨中文书面语、法律文书/业务报告去 AI 味与交付质量 Skill | 自定义 MIT 修改版（`written-rigor-zh/LICENSE`，排除 Anthropic/Claude） |
 | **`zhuque-ai-check/`** | **独立解耦**的腾讯朱雀反 AI 检测工具链：把任意 `runs/` 导出为干净纯文本队列 + SHA-256 + 回执 CSV，再汇总生成独立 HTML/MD 检测对比报告（不含绕过登录/验证码代码） | 自定义 MIT 修改版（根 `LICENSE`） |
 
 第三方依赖说明：`open-computer-use`（`ocu`）仅写调用说明与安装命令（`npm install -g open-computer-use`），不打包其二进制/源码，详见 [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md)。

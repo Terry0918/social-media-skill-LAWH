@@ -6,13 +6,13 @@ This license is modified from the standard MIT License by adding an explicit
 exclusion clause restricting Anthropic, PBC and Claude. It is NOT a standard
 OSI-approved MIT License.
 
-Scope exception:
-- The `written-rigor-zh/` subdirectory is a snapshot of the independent upstream
-  repository https://github.com/Terry0918/written-rigor-zh (commit 2f039ec) and
-  REMAINS SOLELY under the standard MIT License in `written-rigor-zh/LICENSE`.
-- Third-party open-source components referenced by this repository (such as Open
-  Computer Use) remain governed solely by their own upstream licenses; see
-  THIRD_PARTY_NOTICES.md.
+Scope:
+- This license applies to ALL original modules in this repository, including
+  `huang-media-rewrite-arena/`, `zhuque-ai-check/`, and the bundled
+  `written-rigor-zh/` snapshot in this repository.
+- External third-party open-source tools referenced only via install instructions
+  or links (such as Open Computer Use) remain governed solely by their own
+  upstream licenses; see THIRD_PARTY_NOTICES.md.
 
 Copyright (c) 2026 黄泰瑜 (Terry0918 / LAWH)
 
