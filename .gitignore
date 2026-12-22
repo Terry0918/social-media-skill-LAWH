@@ -1,0 +1,22 @@
+# Secrets & credentials
+.env
+.env.*
+*.key
+*.pem
+*credentials*
+*secret*
+*token*
+*cookie*
+
+# Private local preference dumps (users keep their own local DB)
+local_db/
+private/
+*_DO_NOT_SHARE.json
+
+# Python / OS / Editor
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+Thumbs.db
+desktop.ini
