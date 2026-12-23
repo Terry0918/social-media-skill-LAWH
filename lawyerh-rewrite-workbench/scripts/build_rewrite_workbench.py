@@ -300,9 +300,18 @@ def build_html(title: str, subtitle: str, base_label: str, base_doc: dict, varia
   .nm-badge.same { background:#e2e8f0; color:#334155; }
   .nm-badge.del { background:#fee2e2; color:#991b1b; }
   .nm-badge.add { background:#dcfce7; color:#166534; }
-  .para-item { padding:7px 8px; margin:0 -8px; border-radius:9px; border-bottom:1px dashed #ebe5d8; transition:background .15s, box-shadow .15s; cursor:pointer; }
-  .para-item:hover { background:#fff7eb; box-shadow:inset 3px 0 0 #d97706; }
+  .para-item { padding:7px 9px; margin:2px -8px; border-radius:9px; border-bottom:1px dashed #ebe5d8; transition:background .15s, box-shadow .15s; cursor:pointer; }
+  .para-item.has-note { background:#fff8db; box-shadow:inset 3px 0 0 #d97706; border-bottom-color:#f0dfa0; }
+  .para-item.has-note.has-good { background:#f2fbf4; box-shadow:inset 3px 0 0 #16a34a; border-bottom-color:#cdebd5; }
+  .para-item.has-note.has-drop { background:#fff4ea; box-shadow:inset 3px 0 0 #dc2626; border-bottom-color:#f3d2bf; }
+  .para-item:hover { background:#ffefc2; box-shadow:inset 3px 0 0 #b45309; }
+  .para-item.has-note.has-good:hover { background:#e3f7e8; box-shadow:inset 3px 0 0 #15803d; }
+  .para-item.has-note.has-drop:hover { background:#ffe8d6; box-shadow:inset 3px 0 0 #b91c1c; }
   .para-item:focus-visible { outline:2px solid #d97706; outline-offset:1px; background:#fff7eb; }
+  .para-note-chip { display:none; float:right; font-size:10.5px; font-weight:700; padding:0 6px; border-radius:999px; margin-left:6px; background:#fde68a; color:#78350f; border:1px solid #f5c954; }
+  .para-note-chip.show { display:inline-block; }
+  .para-note-chip.good { background:#dcfce7; color:#166534; border-color:#86efac; }
+  .para-note-chip.drop { background:#fee2e2; color:#991b1b; border-color:#fca5a5; }
   .para-jump-hint { display:none; float:right; font-size:10.5px; color:#b45309; font-weight:600; background:#fef3c7; padding:0 6px; border-radius:999px; margin-left:6px; }
   .para-item:hover .para-jump-hint { display:inline-block; }
   .para-item:last-of-type { border-bottom:none; }
@@ -631,12 +640,44 @@ function updateStats() {
     + (saved ? "　自动存本地" : "　未能存本地，请导出备份");
 }
 function reviewed(cell) {return cell.sentences.filter(e=>marks[e.key]);}
+function paraMatchedEntries(cell, pNorm) {
+  return cell.sentences.filter(e => {
+    if (!marks[e.key]) return false;
+    const raw = (cell.isBase ? e.base : e.revised) || e.revised || e.base || "";
+    const k = raw.replace(/\s+/g,"").slice(0,12);
+    return k && pNorm.includes(k);
+  });
+}
 function refreshBadge(cell) {
   const td = $(cell.key);
   if (!td) return;
   const list = reviewed(cell).map(e=>marks[e.key]);
   const block = marks[cell.key];
   td.classList.toggle("marked",!!(block || list.length));
+  for (const pEl of td.querySelectorAll(".para-item")) {
+    const pNorm = (pEl.dataset.fullText || "").replace(/\s+/g,"");
+    const hits = paraMatchedEntries(cell, pNorm);
+    const ms = hits.map(e => marks[e.key]);
+    const has = hits.length > 0;
+    const hasDrop = ms.some(m => m.mark === "drop");
+    const hasTweak = ms.some(m => m.mark === "tweak" || (!m.mark && (m.tags.length || m.comment.trim())));
+    const onlyGood = has && !hasDrop && !hasTweak && ms.some(m => m.mark === "good" || m.starred);
+    pEl.classList.toggle("has-note", has);
+    pEl.classList.toggle("has-drop", hasDrop);
+    pEl.classList.toggle("has-good", onlyGood);
+    const chip = pEl.querySelector(".para-note-chip");
+    if (chip) {
+      chip.className = "para-note-chip" + (has ? " show" + (hasDrop ? " drop" : onlyGood ? " good" : "") : "");
+      if (has) {
+        const st = count(ms, m => m.starred);
+        const bad = count(ms, m => m.mark === "drop");
+        const cmt = count(ms, m => m.comment.trim());
+        chip.textContent = `已批 ${hits.length}句` + (bad ? ` · 差${bad}` : "") + (st ? ` · ★${st}` : "") + (cmt ? ` · 评${cmt}` : "");
+      } else {
+        chip.textContent = "";
+      }
+    }
+  }
   const line = td.querySelector(".review-line");
   if (!list.length && !block) {line.replaceChildren();return;}
   const stars = count(list,m=>m.starred), bad = count(list,m=>m.mark==="drop");
@@ -691,8 +732,8 @@ function cellHtml(cell) {
     : idxs.map((i,k)=>{
       const p = v.paras[i];
       const left = isBase ? "" : blk.base.length === idxs.length ? DATA.base.paras[blk.base[k]].text : block.base;
-      return `<div class="para-item" role="button" tabindex="0" data-jump-text="${esc(p.text.slice(0,48))}" title="点击直接打开该段逐句精校">${p.kind !== "p" ? `<div class="p-h2"><span class="para-jump-hint">精校 ›</span>${esc(p.text)}</div>`
-        : `<span class="para-jump-hint">精校 ›</span><span class="para-tag">${isBase?"原":"现"}#${i+1}</span>${diffHtml(left,p.text)}`}</div>`;
+      return `<div class="para-item" role="button" tabindex="0" data-jump-text="${esc(p.text.slice(0,48))}" data-full-text="${esc(p.text)}" title="点击直接打开该段逐句精校">${p.kind !== "p" ? `<div class="p-h2"><span class="para-jump-hint">精校 ›</span><span class="para-note-chip"></span>${esc(p.text)}</div>`
+        : `<span class="para-jump-hint">精校 ›</span><span class="para-note-chip"></span><span class="para-tag">${isBase?"原":"现"}#${i+1}</span>${diffHtml(left,p.text)}`}</div>`;
     }).join("") || "本版未保留这个结构块";
   return `<td class="${isBase?"sticky-col":row&&!idxs.length?"cell-del":""}" id="${esc(key)}" data-key="${esc(key)}">
     <div class="cell-top">${info}<button class="open-review" data-open>▾ 逐句精校</button></div>
@@ -929,23 +970,27 @@ function delayHide() {
   clearTimeout(hideTimer);
   hideTimer=setTimeout(hideMini,240);
 }
-function preview(td,y) {
+let hoverScopeKey = "";
+function preview(td,y,pEl) {
   clearTimeout(hideTimer);
   const cell = cells.get(td.dataset.key);
-  if (hoverCell===cell) return;
-  hoverCell=cell;
-  const list = reviewed(cell);
-  if (marks[cell.key]) list.unshift(cell.block);
-  mini.innerHTML = `<h3>${esc(cell.v.label)} · ${cell.row?"结构块 "+cell.row:"标题"} · 精校摘要</h3>`+list.map(e=>excerpt(e)).join("");
+  const pHits = pEl ? paraMatchedEntries(cell, (pEl.dataset.fullText||"").replace(/\s+/g,"")) : [];
+  const scopeKey = pHits.length ? `${cell.key}::${pEl.dataset.jumpText}` : cell.key;
+  if (hoverCell===cell && hoverScopeKey===scopeKey) return;
+  hoverCell=cell; hoverScopeKey=scopeKey;
+  const list = pHits.length ? pHits : reviewed(cell);
+  if (!pHits.length && marks[cell.key]) list.unshift(cell.block);
+  const head = pHits.length ? `${esc(cell.v.label)} · 本段已批 ${pHits.length} 句（点击直接改）` : `${esc(cell.v.label)} · ${cell.row?"结构块 "+cell.row:"标题"} · 精校摘要`;
+  mini.innerHTML = `<h3>${head}</h3>`+list.map(e=>excerpt(e)).join("");
   mini.hidden=false;
   mini.scrollTop=0;
-  const r=td.getBoundingClientRect(), w=mini.offsetWidth, h=mini.offsetHeight;
-  // 紧贴单元格，鼠标进入卡片时不会经过相邻已校格而切换摘要。
+  const r=(pHits.length ? pEl : td).getBoundingClientRect(), w=mini.offsetWidth, h=mini.offsetHeight;
+  // 紧贴目标段落或单元格，鼠标移上去即可速览批注情况。
   let x = r.right+w+8<=innerWidth ? r.right-1 : r.left-w+1;
   let top = y-24;
   if (x<6) {
-    // 窄窗口左右放不下时避开徽章，仍允许点击继续精校。
-    const badge = td.querySelector(".summary").getBoundingClientRect();
+    const anchorEl = td.querySelector(".summary") || r;
+    const badge = anchorEl.getBoundingClientRect ? anchorEl.getBoundingClientRect() : r;
     x = r.left;
     const anchor = Math.max(badge.bottom,y);
     top = anchor+h+8<=innerHeight ? anchor+2 : Math.min(badge.top,y)-h-2;
@@ -955,12 +1000,14 @@ function preview(td,y) {
 }
 sheet.addEventListener("mouseover",e=>{
   if (dialog.open || sheet.classList.contains("dragging") || !matchMedia("(hover:hover)").matches) return;
+  const pEl=e.target.closest(".para-item.has-note");
   const td=e.target.closest("td.marked");
-  if (td) preview(td,e.clientY);
+  if (pEl && td) preview(td,e.clientY,pEl);
+  else if (td) preview(td,e.clientY,null);
 });
 sheet.addEventListener("mouseout",e=>{
   const td=e.target.closest("td.marked");
-  if (td && !td.contains(e.relatedTarget)) delayHide();
+  if (td && !td.contains(e.relatedTarget)) { hoverScopeKey=""; delayHide(); }
 });
 mini.onmouseenter=()=>clearTimeout(hideTimer);
 mini.onmouseleave=delayHide;

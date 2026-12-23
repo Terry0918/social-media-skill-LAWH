@@ -99,7 +99,25 @@ th { background:#faf9f5; font-weight:600; white-space:nowrap; }
 .qbar { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:10px; font-size:12px; }
 .qbtn { border:1px solid var(--line); background:#fff; border-radius:8px; padding:4px 10px; cursor:pointer; font-size:12px; font-weight:600; }
 .qbtn.on { background:var(--ink); color:#fff; border-color:var(--ink); }
-.sent-badge { display:inline-block; margin-top:4px; font-size:11px; background:#eef8f5; color:#165c50; border:1px solid #c9ded9; border-radius:999px; padding:1px 8px; cursor:pointer; }
+.para.has-sent { background:#fff8db; box-shadow:inset 3px 0 0 #d97706; }
+.para.has-sent.has-sent-good { background:#f2fbf4; box-shadow:inset 3px 0 0 #16a34a; }
+.para.has-sent.has-sent-drop { background:#fff4ea; box-shadow:inset 3px 0 0 #dc2626; }
+.para.has-sent:hover { background:#ffefc2; box-shadow:inset 3px 0 0 #b45309; }
+.para.has-sent.has-sent-good:hover { background:#e3f7e8; box-shadow:inset 3px 0 0 #15803d; }
+.para.has-sent.has-sent-drop:hover { background:#ffe8d6; box-shadow:inset 3px 0 0 #b91c1c; }
+mark.asent-hl { padding:1px 2px; border-radius:4px; background:#fef08a; color:inherit; }
+mark.asent-hl.good { background:#bbf7d0; color:#14532d; }
+mark.asent-hl.tweak { background:#fde68a; color:#78350f; }
+mark.asent-hl.drop { background:#fecaca; color:#7f1d1d; }
+mark.asent-hl.star { box-shadow:inset 0 -2px 0 #d97706; }
+.sent-badge { display:inline-block; margin-top:4px; font-size:11px; font-weight:700; background:#fde68a; color:#78350f; border:1px solid #f5c954; border-radius:999px; padding:1px 8px; cursor:pointer; }
+.sent-badge.good { background:#dcfce7; color:#166534; border-color:#86efac; }
+.sent-badge.drop { background:#fee2e2; color:#991b1b; border-color:#fca5a5; }
+.arena-mini { position:fixed; z-index:90; width:min(360px,88vw); max-height:min(340px,46vh); overflow:auto; background:#fffdf9; border:1px solid #dfd7c5; border-radius:12px; box-shadow:0 12px 38px rgba(24,30,38,.18); padding:0 12px 10px; font-size:12.5px; color:var(--ink); }
+.arena-mini h4 { position:sticky; top:0; background:#fffdf9; margin:0; padding:9px 0 6px; font-size:12.5px; border-bottom:1px solid #eee7d9; color:#334155; }
+.arena-mini .am-row { padding:7px 0; border-bottom:1px dashed #ebe5d8; }
+.arena-mini .am-row:last-child { border-bottom:none; }
+.arena-mini .am-note { margin-top:3px; padding:3px 7px; background:#f8f4ea; border-radius:5px; color:#374151; }
 dialog#arenaSentDlg { width:min(780px,88vw); max-height:78vh; border:1px solid #ded8cc; border-radius:18px; padding:0; background:#fbf9f5; color:var(--ink); box-shadow:0 24px 70px rgba(24,30,38,.18); overflow:hidden; }
 dialog#arenaSentDlg[open] { display:flex; flex-direction:column; }
 dialog#arenaSentDlg::backdrop { background:rgba(28,32,36,.12); backdrop-filter:blur(2px); }
@@ -156,6 +174,7 @@ dialog#arenaSentDlg::backdrop { background:rgba(28,32,36,.12); backdrop-filter:b
   <div id="app"></div>
 </div>
 <div class="toast" id="toast"></div>
+<div class="arena-mini" id="arenaMini" hidden></div>
 <dialog id="arenaSentDlg">
   <div class="adlg-hdr">
     <div><strong id="adlgTitle">逐句精校</strong><div style="font-size:11.5px;color:#68737e;" id="adlgSub"></div></div>
@@ -328,16 +347,71 @@ function splitZhSents(txt) {
   if (buf.trim()) out.push(buf.trim());
   return out;
 }
-function sentSummaryBadge(tid, letter, pidx, text) {
+function paraSentEntries(tid, letter, pidx) {
   const prefix = `${tid}::${letter}::${pidx}::`;
-  const list = Object.entries(state.sentReviews||{}).filter(([k,v]) => k.startsWith(prefix) && (v.rate||v.starred||(v.tags||[]).length||(v.comment||"").trim()));
-  if (!list.length) return "";
-  const st = list.filter(([,v])=>v.starred).length;
-  const g = list.filter(([,v])=>v.rate==="good").length;
-  const b = list.filter(([,v])=>v.rate==="drop").length;
-  const tip = list.map(([k,v]) => `句${Number(k.split("::").pop())+1} [${v.rate||"评"} ${v.starred?"★":""} ${(v.tags||[]).join("/")}] ${v.comment||v.text.slice(0,28)}`).join("\n");
-  return `<div class="sent-badge" title="${esc(tip)}" onclick="event.stopPropagation();openArenaSent('${tid}','${letter}',${pidx})">已精校 ${list.length} 句 · ★${st} · 好${g}/差${b}</div>`;
+  return Object.entries(state.sentReviews||{}).filter(([k,v]) => k.startsWith(prefix) && (v.rate||v.starred||(v.tags||[]).length||(v.comment||"").trim()));
 }
+function paraSentClasses(tid, letter, pidx) {
+  const list = paraSentEntries(tid, letter, pidx);
+  if (!list.length) return "";
+  const vals = list.map(([,v])=>v);
+  const hasDrop = vals.some(v=>v.rate==="drop");
+  const hasTweak = vals.some(v=>v.rate==="tweak" || (!v.rate && ((v.tags||[]).length || (v.comment||"").trim())));
+  const onlyGood = !hasDrop && !hasTweak && vals.some(v=>v.rate==="good" || v.starred);
+  return "has-sent" + (hasDrop ? " has-sent-drop" : onlyGood ? " has-sent-good" : "");
+}
+function renderHighlightedPara(tid, letter, pidx, text, kind) {
+  const sents = splitZhSents(text);
+  const hasAny = paraSentEntries(tid, letter, pidx).length > 0;
+  const inner = !hasAny ? esc(text) : sents.map((s, si) => {
+    const r = (state.sentReviews||{})[`${tid}::${letter}::${pidx}::${si}`];
+    const active = r && (r.rate || r.starred || (r.tags||[]).length || (r.comment||"").trim());
+    if (!active) return esc(s);
+    const cls = ["asent-hl", r.rate||"", r.starred?"star":""].filter(Boolean).join(" ");
+    return `<mark class="${cls}">${esc(s)}</mark>`;
+  }).join("");
+  return kind==="h2" ? `<h2>${inner}</h2>` : kind==="h3" ? `<h3>${inner}</h3>` : `<p>${inner}</p>`;
+}
+function sentSummaryBadge(tid, letter, pidx, text) {
+  const list = paraSentEntries(tid, letter, pidx);
+  if (!list.length) return "";
+  const vals = list.map(([,v])=>v);
+  const st = vals.filter(v=>v.starred).length;
+  const g = vals.filter(v=>v.rate==="good").length;
+  const b = vals.filter(v=>v.rate==="drop").length;
+  const cmt = vals.filter(v=>(v.comment||"").trim()).length;
+  const cls = b ? "drop" : (!vals.some(v=>v.rate==="tweak"||(!v.rate&&((v.tags||[]).length||(v.comment||"").trim()))) && (g||st) ? "good" : "");
+  return `<div class="sent-badge ${cls}" onmouseenter="showArenaMini(event,'${tid}','${letter}',${pidx})" onmouseleave="hideArenaMiniDelay()" onclick="event.stopPropagation();openArenaSent('${tid}','${letter}',${pidx})">已批 ${list.length} 句${st?` · ★${st}`:""}${b?` · 差${b}`:g?` · 好${g}`:""}${cmt?` · 评${cmt}`:""}</div>`;
+}
+let arenaMiniTimer = null;
+function hideArenaMini() { const m=document.getElementById("arenaMini"); if (m) m.hidden=true; }
+function hideArenaMiniDelay() { clearTimeout(arenaMiniTimer); arenaMiniTimer = setTimeout(hideArenaMini, 160); }
+function showArenaMini(ev, tid, letter, pidx) {
+  const dlg = document.getElementById("arenaSentDlg");
+  if (dlg && dlg.open) return;
+  const list = paraSentEntries(tid, letter, pidx);
+  const box = document.getElementById("arenaMini");
+  if (!list.length || !box) return;
+  clearTimeout(arenaMiniTimer);
+  const rMap = { good:"好", tweak:"一般", drop:"差" };
+  const rows = list.sort((a,b)=>Number(a[0].split("::").pop())-Number(b[0].split("::").pop())).map(([k,v]) => {
+    const si = Number(k.split("::").pop()) + 1;
+    const tagStr = (v.tags||[]).join("、");
+    return `<div class="am-row"><div><b>句 ${si}</b> ${v.rate?`<span class="sent-badge ${v.rate==="drop"?"drop":v.rate==="good"?"good":""}" style="margin:0 4px;">${rMap[v.rate]||v.rate}</span>`:""}${v.starred?"⭐ ":""}<span style="color:#64748b;">${esc(tagStr)}</span></div><div style="color:#475569;margin-top:2px;">${esc((v.text||"").slice(0,56))}${(v.text||"").length>56?"…":""}</div>${(v.comment||"").trim()?`<div class="am-note">${esc(v.comment)}</div>`:""}</div>`;
+  }).join("");
+  box.innerHTML = `<h4>${letter} · 第 ${pidx+1} 段已批注 ${list.length} 句（点击该段编辑）</h4>${rows}`;
+  box.hidden = false;
+  const rect = ev.currentTarget.getBoundingClientRect();
+  const w = box.offsetWidth, h = box.offsetHeight;
+  let x = rect.right + w + 8 <= innerWidth ? rect.right + 6 : rect.left - w - 6;
+  if (x < 6) x = Math.max(6, Math.min(innerWidth - w - 6, rect.left));
+  let y = Math.max(8, Math.min(innerHeight - h - 8, ev.clientY - 18));
+  box.style.left = x + "px"; box.style.top = y + "px";
+}
+document.addEventListener("DOMContentLoaded", ()=>{
+  const bm = document.getElementById("arenaMini");
+  if (bm) { bm.onmouseenter=()=>clearTimeout(arenaMiniTimer); bm.onmouseleave=hideArenaMiniDelay; }
+});
 function openArenaSent(tid, letter, pidx) {
   if (window.getSelection && window.getSelection().toString()) return;
   const tr = DATA.tracks.find(x => x.id === tid);
@@ -427,7 +501,7 @@ function renderTrackView() {
     const cards = cols.map(it => {
       const lv = state.tiers[`${tr.id}::${it.letter}`] || 0;
       const isPin = view.pinned === it.letter;
-      const pHtml = it.paras.map((p,i) => `<div class="para" onclick="openArenaSent('${tr.id}','${it.letter}',${i})">${p.kind==="h2"?`<h2>${esc(p.text)}</h2>`:`<p>${esc(p.text)}</p>`}${sentSummaryBadge(tr.id,it.letter,i,p.text)}</div>`).join("");
+      const pHtml = it.paras.map((p,i) => `<div class="para ${paraSentClasses(tr.id,it.letter,i)}" onmouseenter="showArenaMini(event,'${tr.id}','${it.letter}',${i})" onmouseleave="hideArenaMiniDelay()" onclick="openArenaSent('${tr.id}','${it.letter}',${i})">${renderHighlightedPara(tr.id,it.letter,i,p.text,p.kind)}${sentSummaryBadge(tr.id,it.letter,i,p.text)}</div>`).join("");
       const tBtns = TIERS.map(([v,lbl]) => `<button class="tb ${lv===v?'s'+v:''}" style="padding:2px 7px;font-size:11px;" onclick="setTier('${tr.id}','${it.letter}',${v})">${lbl}${v}</button>`).join("");
       return `<div class="cmp-card ${isPin?"pinned":""}">
         <div class="cmp-hdr"><strong>${it.letter} · ${it.words}字</strong><button class="pin-btn ${isPin?"on":""}" onclick="toggleArenaPin('${it.letter}')">${isPin?"已固定最左":"📌 固定最左"}</button></div>
@@ -455,8 +529,9 @@ function renderTrackView() {
     const bTags = isB ? `<div class="bad-tags">${DATA.badTags.map(t => `<span class="btag ${(state.bad[k].tags||[]).includes(t)?'on':''}" onclick="toggleBadTag('${tr.id}','${item.letter}',${i},'${t}')">${t}</span>`).join("")}<input style="flex:1;min-width:150px;padding:2px 7px;font-size:11.5px;border:1px solid #fca5a5;border-radius:999px;" placeholder="其他原因（手动输入）" value="${esc(state.bad[k].other_reason||'')}" oninput="setBadOther('${tr.id}','${item.letter}',${i},this.value)"></div>` : "";
     const extraHits = (state.customBanned||[]).filter(w => p.text.includes(w));
     const extraBadge = extraHits.length ? `<div style="margin-top:4px;font-size:11px;color:#b45309;">自定义命中：${esc(extraHits.join("、"))}</div>` : "";
-    const inner = p.kind==="h2" ? `<h2>${esc(p.text)}</h2>` : p.kind==="h3" ? `<h3>${esc(p.text)}</h3>` : `<p>${esc(p.text)}</p>`;
-    return `<div class="para ${isG?'good':isB?'bad':''}" onclick="openArenaSent('${tr.id}','${item.letter}',${i})" title="点击弹出本段逐句精校浮窗">
+    const inner = renderHighlightedPara(tr.id,item.letter,i,p.text,p.kind);
+    const sentCls = paraSentClasses(tr.id,item.letter,i);
+    return `<div class="para ${isG?'good':isB?'bad':''} ${sentCls}" onmouseenter="showArenaMini(event,'${tr.id}','${item.letter}',${i})" onmouseleave="hideArenaMiniDelay()" onclick="openArenaSent('${tr.id}','${item.letter}',${i})" title="点击弹出本段逐句精校浮窗">
       <div class="p-actions" onclick="event.stopPropagation()">
         <button class="pbtn ${isG?'g-on':''}" onclick="toggleGood('${tr.id}','${item.letter}',${i})">${isG?'★ 好段':'☆ 喜欢'}</button>
         <button class="pbtn ${isB?'b-on':''}" onclick="toggleBad('${tr.id}','${item.letter}',${i})">${isB?'✕ 差段':'✕ 不喜欢'}</button>
