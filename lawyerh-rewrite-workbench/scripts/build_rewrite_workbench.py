@@ -754,10 +754,14 @@ sheet.addEventListener("click",e=>{
   if (open) return openDialog(cells.get(open.closest("td").dataset.key),open);
   const v = versions.find(v=>v.id===e.target.dataset.copy);
   if (v) return copyText([v.title,v.raw_body].filter(Boolean).join("\n\n"),"已复制纯正文");
-  // 直接点击段落 → 打开浮窗并定位高亮到该段起点（选中文字拖拽复制时不误触发）
+  // 直接点击段落 → 打开浮窗并定位高亮到该段起点（仅在当前段内真拖选文字时不误触发）
   const pItem = e.target.closest("[data-jump-text]");
-  if (pItem && (!window.getSelection || !window.getSelection().toString())) {
-    openDialog(cells.get(pItem.closest("td").dataset.key), pItem, pItem.dataset.jumpText);
+  if (pItem) {
+    const sel = window.getSelection ? window.getSelection() : null;
+    const draggingText = sel && sel.toString().trim().length > 1 && pItem.contains(sel.anchorNode);
+    if (!draggingText) {
+      openDialog(cells.get(pItem.closest("td").dataset.key), pItem, pItem.dataset.jumpText);
+    }
   }
 });
 sheet.addEventListener("keydown",e=>{
@@ -885,16 +889,26 @@ async function copyText(text,message) {
 
 // 浮窗拖动和主表横拖的事件分别绑定，输入控件不参与拖动。
 function enableDrag(el,start,move) {
-  let origin;
+  let origin, captured=false, sx=0, sy=0;
   el.onpointerdown=e=>{
     if (!e.isPrimary || e.button!==0 || e.target.closest("button,input,textarea,a")) return;
     origin=start(e);
     if (!origin) return;
-    el.setPointerCapture(e.pointerId);
-    el.classList.add("dragging");
+    captured=false; sx=e.clientX; sy=e.clientY;
+    // 只有真正拖动超过 6px 才 capture 指针，避免吞掉段落上的左键单击
   };
-  el.onpointermove=e=>{if(origin && el.hasPointerCapture(e.pointerId)) move(e,origin);};
-  el.onlostpointercapture=()=>{origin=null;el.classList.remove("dragging");};
+  el.onpointermove=e=>{
+    if (!origin) return;
+    if (!captured) {
+      if (Math.hypot(e.clientX-sx, e.clientY-sy) < 6) return;
+      el.setPointerCapture(e.pointerId);
+      el.classList.add("dragging");
+      captured=true;
+    }
+    if (el.hasPointerCapture(e.pointerId)) move(e,origin);
+  };
+  el.onpointerup=()=>{origin=null;captured=false;el.classList.remove("dragging");};
+  el.onlostpointercapture=()=>{origin=null;captured=false;el.classList.remove("dragging");};
 }
 enableDrag($("handle"),e=>[e.clientX-dialog.offsetLeft,e.clientY-dialog.offsetTop],
   (e,[x,y])=>positionDialog(e.clientX-x,e.clientY-y));
