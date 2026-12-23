@@ -185,7 +185,7 @@ def auto_structure_blocks(base_paras: list[dict], variants: list[dict]) -> list[
     return out_blocks
 
 
-def build_html(title: str, subtitle: str, base_label: str, base_doc: dict, variants: list[dict], blocks: list[dict], store_key: str) -> str:
+def build_html(title: str, subtitle: str, base_label: str, base_doc: dict, variants: list[dict], blocks: list[dict], store_key: str, hide_author: bool = False) -> str:
     sent_maps = {}
     for blk in blocks:
         original = sentences(base_doc["paras"], blk["base"])
@@ -202,6 +202,7 @@ def build_html(title: str, subtitle: str, base_label: str, base_doc: dict, varia
         "title": title,
         "subtitle": subtitle,
         "storeKey": store_key,
+        "hideAuthor": hide_author,
         "baseLabel": base_label,
         "base": base_doc,
         "variants": variants,
@@ -444,8 +445,8 @@ def build_html(title: str, subtitle: str, base_label: str, base_doc: dict, varia
       <div class="brand">LAWYERH-REWRITE-WORKBENCH v3.1 · 点段直跳浮窗精校 + 快速横向对比</div>
       <h1 id="pageTitle"></h1>
       <div class="sub">
-        <span id="pageSub"></span> · 出品：<strong>黄泰瑜（懂点技术的黄律师 / LAWH）</strong> ·
-        <a href="https://github.com/Terry0918/social-media-skill-LAWH" target="_blank">Terry0918/social-media-skill-LAWH</a>
+        <span id="pageSub"></span><span id="authorMeta"> · 出品：<strong>黄泰瑜（懂点技术的黄律师 / LAWH）</strong> ·
+        <a href="https://github.com/Terry0918/social-media-skill-LAWH" target="_blank">Terry0918/social-media-skill-LAWH</a></span>
       </div>
     </div>
     <div style="font-size:11.5px;color:#fde68a;text-align:right;" id="statsBadge"></div>
@@ -494,7 +495,7 @@ def build_html(title: str, subtitle: str, base_label: str, base_doc: dict, varia
     <button class="ctrl primary" id="finish">保存并收起</button>
   </div>
 </dialog>
-<footer>lawyerh-rewrite-workbench v3.0 · 黄泰瑜（懂点技术的黄律师 / LAWH / Terry0918） · 自定义 MIT（排除 Anthropic 与 Claude）</footer>
+<footer id="pageFooter">lawyerh-rewrite-workbench v3.1 · 黄泰瑜（懂点技术的黄律师 / LAWH / Terry0918） · 自定义 MIT（排除 Anthropic 与 Claude）</footer>
 <div id="toast" role="status"></div>
 
 <script>
@@ -1008,6 +1009,10 @@ function exportMd() {
 }
 $("pageTitle").textContent=DATA.title;
 $("pageSub").textContent=DATA.subtitle;
+if (DATA.hideAuthor) {
+  const am=$("authorMeta"); if (am) am.style.display="none";
+  const pf=$("pageFooter"); if (pf) pf.textContent="rewrite-workbench v3.1 · 纯净示例演示页（可替换为任意原稿与改写稿）";
+}
 renderSheet();
 </script>
 </body>
@@ -1022,6 +1027,7 @@ def main() -> None:
     ap.add_argument("--title", default="lawyerh 改写对比工作台 v3.0")
     ap.add_argument("--subtitle", default="悬停单元格点 ▾ 逐句精校，悬停已校格查看评语")
     ap.add_argument("--store-key", default="lawyerh-rewrite-wb-v3")
+    ap.add_argument("--no-author", action="store_true", help="生成不含个人署名的纯净示例演示页")
     ap.add_argument("--out", required=True, help="输出 HTML 路径")
     args = ap.parse_args()
 
@@ -1051,7 +1057,7 @@ def main() -> None:
 
     out_p = Path(args.out)
     out_p.parent.mkdir(parents=True, exist_ok=True)
-    out_p.write_text(build_html(args.title, args.subtitle, b_label, base_doc, variants, blocks, args.store_key), encoding="utf-8")
+    out_p.write_text(build_html(args.title, args.subtitle, b_label, base_doc, variants, blocks, args.store_key, hide_author=args.no_author), encoding="utf-8")
     print(f"BUILT v3 WORKBENCH: {out_p} ({out_p.stat().st_size:,} bytes, {align_mode}, 1 base + {len(variants)} variants)")
 
 
