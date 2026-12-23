@@ -13,15 +13,16 @@
 | **微信二维码** | `【待放入：docs/contact/wechat_qr.png】`（请勿伪造，作者确认后替换） |
 | **GitHub** | https://github.com/Terry0918/social-media-skill-LAWH |
 
-## `lawyerh-*` 三大核心 Skill（统一命名）
+## `lawyerh-*` 全系统一目录结构
 
-| Skill 名称 | 定位 | 解决什么真实痛点 |
+| 目录 | 定位 | 解决什么真实痛点 |
 |---|---|---|
-| **[`lawyerh-media-arena/`](lawyerh-media-arena/SKILL.md)** | **自媒体大擂台**（盲测打分 + 偏好沉淀） | **从零选题**：同时测新 **Harness（工作台）**、新**模型**、新 **Skill**；遮名五档盲评，**点「☆ 喜欢」和「✕ 不喜欢」都能留评论**，自动写本地 `JSONL` 偏好库 |
-| **[`lawyerh-rewrite-workbench/`](lawyerh-rewrite-workbench/SKILL.md)** | **改写对比工作台**（Excel 式冻结首列） | **已有满意底稿**：最左列永久冻结固定原始稿件，右侧多家改写稿 / 长短视频脚本支持**横向拖拽与水平滚动、逐段对齐、差异高亮、逐段留评论** |
-| **[`lawyerh-written-rigor-zh/`](lawyerh-written-rigor-zh/SKILL.md)** | **公文与正式文章去 AI 味（逻辑顺滑 v2.0）** | **专治公文“逻辑不顺”**：整合原 `written-rigor-zh` 八步与多轮盲测实证，强化“删标题还能接上”因果承接、结论先行、句内轻条件词、去假老练套话与双轮回读 |
+| **[`lawyerh-media-arena/`](lawyerh-media-arena/SKILL.md)** | **自媒体大擂台**（盲测打分 + 偏好沉淀 + 1080w 长图） | **从零选题**：同时测新 **Harness（工作台）**、新**模型**、新 **Skill**；遮名五档盲评，**点「☆ 喜欢」和「✕ 不喜欢」都能留评论**，自动写本地 `JSONL` 偏好库 |
+| **[`lawyerh-rewrite-workbench/`](lawyerh-rewrite-workbench/SKILL.md)** | **改写对比工作台**（Excel 式冻结首列 + N:M 块 + 逐句精校） | **已有满意底稿**：最左列永久冻结固定原始稿件，右侧多家改写稿 / 长短视频脚本支持**横向拖拽与水平滚动、结构块 N:M 对齐、逐句精校浮窗与评论沉淀** |
+| **[`lawyerh-written-rigor-zh/`](lawyerh-written-rigor-zh/SKILL.md)** | **公文与正式文章去 AI 味（逻辑顺滑 v2.0）** | **专治公文“逻辑不顺”**：整合原 `written-rigor-zh` v1.11.0 快照（置于 `legacy-v1/`）与多轮盲测实证，强化“删标题还能接上”因果承接、结论先行、句内轻条件词与双轮回读 |
+| **[`lawyerh-zhuque-check/`](lawyerh-zhuque-check/README.md)** | **朱雀反 AI 检测独立模块** | 把任意 `runs/` 打包为纯文本队列与回执 CSV 并生成 HTML 报告（绝不绕过验证码、不伪造分数） |
 
-> **向后兼容说明**：仓库内既有的 [`huang-media-rewrite-arena/`](huang-media-rewrite-arena/README.md)（脚本真源）、[`written-rigor-zh/`](written-rigor-zh/README.md)（原版 v1.11.0 快照）与 [`zhuque-ai-check/`](zhuque-ai-check/README.md)（朱雀反 AI 检测独立队列）均保留原位不动，保证现有脚本与历史链接不失效。
+> 历史目录 `huang-media-rewrite-arena/`、`written-rigor-zh/`、`zhuque-ai-check/` 已通过 `git mv` 统一收编进上述 `lawyerh-*` 顶层目录，风格统一清爽。
 
 ---
 

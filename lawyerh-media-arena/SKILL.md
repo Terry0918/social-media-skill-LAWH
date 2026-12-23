@@ -17,7 +17,7 @@ metadata:
 
 ## 一、核心脚本复用路径
 
-本 Skill 的看板构建、偏好接收、引导向导与 `1080w` 竖屏长图导出脚本统一放在同仓 [`../huang-media-rewrite-arena/scripts/`](../huang-media-rewrite-arena/scripts/)（保持兼容不破坏既有服务与链接）：
+本 Skill 的看板构建、偏好接收、引导向导与 `1080w` 竖屏长图导出脚本已统一收编在本目录 [`scripts/`](scripts/)：
 - `build_arena_page.py`：生成五档盲选看板（**支持点「☆ 喜欢」后留评论/亮点标签 + 点「✕ 不喜欢」勾选或手写原因**）
 - `preference_server.py`：本地 `127.0.0.1` 自动接收并落盘 `preference_db.jsonl`、`preference_state.json`、`evaluation_report_latest.md`
 - `wizard.py`：引导式 5 步多 Agent / 多模型盲测向导

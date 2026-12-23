@@ -13,7 +13,7 @@ metadata:
 
 > **作者署名**：黄泰瑜（懂点技术的黄律师 / LAWH / Terry0918）  
 > **开源仓库**：https://github.com/Terry0918/social-media-skill-LAWH  
-> **使用提示**：本 Skill 升级自同作者 `written-rigor-zh`（快照见 [`../written-rigor-zh/`](../written-rigor-zh/README.md)），并注入多轮真实写作盲测总结的“逻辑顺滑 + 去假老练 AI 味”经验。对外复用请保留 **`lawyerh`（黄泰瑜 / 懂点技术的黄律师）** 署名与仓库出处。协议基于 MIT 修改，明确排除 Anthropic 与 Claude。
+> **使用提示**：本 Skill 升级自同作者 `written-rigor-zh`（原版 v1.11.0 快照见 [`legacy-v1/written-rigor-zh/`](legacy-v1/written-rigor-zh/README.md)），并注入多轮真实写作盲测总结的“逻辑顺滑 + 去假老练 AI 味”经验。对外复用请保留 **`lawyerh`（黄泰瑜 / 懂点技术的黄律师）** 署名与仓库出处。协议基于 MIT 修改，明确排除 Anthropic 与 Claude。
 
 ## 一、核心升级：专治公文与正式文章最大痛点——「逻辑不顺」
 
@@ -41,4 +41,4 @@ metadata:
 
 ## 四、复用工具与原版参考
 
-原版完整八步流程、载体规范、词库与 lint 脚本见同仓 [`../written-rigor-zh/`](../written-rigor-zh/README.md)（`scripts/lint_text.py`、`scripts/flow_check.py`、`scripts/personal_corpus.py`）。
+原版完整八步流程、载体规范、词库与 lint 脚本见本目录 [`legacy-v1/written-rigor-zh/`](legacy-v1/written-rigor-zh/README.md)（`scripts/lint_text.py`、`scripts/flow_check.py`、`scripts/personal_corpus.py`）。
