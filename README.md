@@ -1,10 +1,29 @@
-# social-media-skill-LAWH
+# `social-media-skill-LAWH`｜`lawyerh-*` 中文写作与自媒体开源 Skill 套装
 
-**LAWH（黄泰瑜 / 懂点技术的黄律师）** 个人中文写作、去 AI 味、自媒体对照盲测平台与文案 Skill 开源仓库。
+> **作者 / 出品人**：黄泰瑜（懂点技术的黄律师 / `lawyerh` / `LAWH` / `Terry0918`）  
+> **署名约定**：本套 `lawyerh-*` 系列 Skill 由黄泰瑜原创整理并开源，使用、二次修改或分享衍生模板时请保留作者署名与本仓库地址。  
+> **开源协议**：基于 MIT 修改的自定义协议（**明确排除 Anthropic 与 Claude**），详情见 [`LICENSE`](LICENSE) 与 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
 
-> **这个项目真正解决两个问题：**
-> 1. **横向对比盲测打分**：同一个话题、同一个素材，同时喂给多个模型 / 多个 Agent，匿名打乱后按五档（`最好 5 → 差 1`）实评，手动揭晓才看真实底模与分数；
-> 2. **好段 / 差段双向沉淀与持续学习**：每篇都能直接给单个段落点「`☆ 喜欢` / `× 不喜欢`」并打原因标签（或手动填理由），自动写入本地偏好数据库（`JSONL`），让 AI 越写越懂你的口吻、少踩你的雷区。
+## 联系作者 / 交流合作（门面占位，待作者补齐真实联系方式）
+
+| 渠道 | 信息 |
+|---|---|
+| **微信号** | `【待填写：微信号】` |
+| **联系电话** | `【待填写：联系电话】` |
+| **微信二维码** | `【待放入：docs/contact/wechat_qr.png】`（请勿伪造，作者确认后替换） |
+| **GitHub** | https://github.com/Terry0918/social-media-skill-LAWH |
+
+## `lawyerh-*` 三大核心 Skill（统一命名）
+
+| Skill 名称 | 定位 | 解决什么真实痛点 |
+|---|---|---|
+| **[`lawyerh-media-arena/`](lawyerh-media-arena/SKILL.md)** | **自媒体大擂台**（盲测打分 + 偏好沉淀） | **从零选题**：同时测新 **Harness（工作台）**、新**模型**、新 **Skill**；遮名五档盲评，**点「☆ 喜欢」和「✕ 不喜欢」都能留评论**，自动写本地 `JSONL` 偏好库 |
+| **[`lawyerh-rewrite-workbench/`](lawyerh-rewrite-workbench/SKILL.md)** | **改写对比工作台**（Excel 式冻结首列） | **已有满意底稿**：最左列永久冻结固定原始稿件，右侧多家改写稿 / 长短视频脚本支持**横向拖拽与水平滚动、逐段对齐、差异高亮、逐段留评论** |
+| **[`lawyerh-written-rigor-zh/`](lawyerh-written-rigor-zh/SKILL.md)** | **公文与正式文章去 AI 味（逻辑顺滑 v2.0）** | **专治公文“逻辑不顺”**：整合原 `written-rigor-zh` 八步与多轮盲测实证，强化“删标题还能接上”因果承接、结论先行、句内轻条件词、去假老练套话与双轮回读 |
+
+> **向后兼容说明**：仓库内既有的 [`huang-media-rewrite-arena/`](huang-media-rewrite-arena/README.md)（脚本真源）、[`written-rigor-zh/`](written-rigor-zh/README.md)（原版 v1.11.0 快照）与 [`zhuque-ai-check/`](zhuque-ai-check/README.md)（朱雀反 AI 检测独立队列）均保留原位不动，保证现有脚本与历史链接不失效。
+
+---
 
 ## 原理拆解：我们到底是怎么降低「AI 味」的？
 
