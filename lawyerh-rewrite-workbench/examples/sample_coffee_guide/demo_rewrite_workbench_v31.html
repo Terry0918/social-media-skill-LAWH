@@ -301,7 +301,7 @@ const SCHEMA = "lawyerh-rewrite-feedback-v3";
 const ratings = {good:"好", tweak:"一般", drop:"差"};
 const labels = {good:"好（喜欢）", tweak:"一般（微调）", drop:"差（不喜欢）"};
 const positive = ["不AI很自然","比喻到位","逻辑顺滑","细节扎实","金句感"];
-const negative = ["AI味重","播报腔","逻辑断层","啰嗦免责","改碎了","套话复读"];
+const negative = ["AI味重","播报腔","逻辑断层","啰嗦免责","改碎了","套话复读","缺主语"];
 const versions = [{...DATA.base,id:"base",label:DATA.baseLabel}, ...DATA.variants];
 const visible = new Set(versions.map(v => v.id));
 let showDiff = true, marks = {}, saved = true, current = null, returnFocus;
