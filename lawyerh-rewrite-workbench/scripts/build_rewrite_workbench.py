@@ -248,7 +248,7 @@ def build_html(title: str, subtitle: str, base_label: str, base_doc: dict, varia
   /* 表格容器：冻结首列 + 横向拖拽 */
   .sheet-wrap {{
     margin: 10px 14px 20px; background:var(--card); border:1px solid var(--line);
-    border-radius:14px; overflow-x:auto; box-shadow:0 2px 8px rgba(0,0,0,0.04); cursor:grab;
+    border-radius:14px; overflow:auto; max-height:calc(100vh - 150px); box-shadow:0 2px 8px rgba(0,0,0,0.04); cursor:grab;
   }}
   .sheet-wrap.dragging {{ cursor:grabbing; user-select:none; }}
   .sheet-wrap::-webkit-scrollbar {{ height: 12px; }}
@@ -260,7 +260,7 @@ def build_html(title: str, subtitle: str, base_label: str, base_doc: dict, varia
     padding:12px 14px; font-size:13.8px; width:430px; min-width:390px; max-width:460px; word-break:break-word;
   }}
   table.compare thead th {{
-    position: sticky; top: var(--tb-h); z-index: 25;
+    position: sticky; top: 0; z-index: 25;
     background:#27303a; color:#fff; padding:10px 14px; font-size:13px; border-bottom:2px solid var(--accent);
   }}
   table.compare th.sticky-col, table.compare td.sticky-col {{
