@@ -41,7 +41,12 @@ def write_latest_md(db_dir: Path, payload: dict) -> Path:
         lines.append(f"- [{tid} · {letter}] **{TIER_LABEL.get(lv, lv)} ({lv}分)**" + (f" ｜ 评语：{note}" if note else ""))
     lines += ["", f"## 二、好段收藏（{len(good)} 条）", ""]
     for x in good:
-        lines.append(f"- [{x.get('label','')} · {x.get('letter','')} · 第{int(x.get('idx',0))+1}段] {x.get('text','')}")
+        gtags = list(x.get("tags") or [])
+        gcom = (x.get("comment") or "").strip()
+        if gcom:
+            gtags.append(f"评论:{gcom}")
+        gmeta = f" ｜ 亮点/建议：{'、'.join(gtags)}" if gtags else ""
+        lines.append(f"- [{x.get('label','')} · {x.get('letter','')} · 第{int(x.get('idx',0))+1}段{gmeta}] {x.get('text','')}")
     lines += ["", f"## 三、差段标注与原因（{len(bad)} 条）", ""]
     for x in bad:
         tags = list(x.get("tags") or [])

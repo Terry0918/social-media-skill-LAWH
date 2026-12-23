@@ -29,6 +29,7 @@ BANNED = [
     "作为AI", "以下是改写", "改写说明", "字数：", "字数:",
 ]
 BAD_TAGS = ["AI味重", "播报腔", "啰嗦免责", "事实揉错", "冒充亲历", "没情绪", "重复标题", "像搬运原文"]
+GOOD_TAGS = ["真声顺口", "比喻到位", "逻辑丝滑", "细节扎实", "结尾有力", "可再微调"]
 SHARP_VERBS = [
     "稳不过", "卷不过", "干不过", "踩一脚刹车", "甩出来", "摊到桌上",
     "拆明白", "拉通看", "算一笔账", "地狱级拉高", "干烧", "卡脖子",
@@ -114,7 +115,7 @@ def load_routing_summary(path: Path | None, gkey: str) -> dict:
 
 
 def render_html(public_tracks: list[dict], secret_b64: str | None, share_mode: bool, title_main: str, store_key: str) -> str:
-    data_json = json.dumps({"tracks": public_tracks, "badTags": BAD_TAGS}, ensure_ascii=False).replace("</", "<\\/")
+    data_json = json.dumps({"tracks": public_tracks, "badTags": BAD_TAGS, "goodTags": GOOD_TAGS}, ensure_ascii=False).replace("</", "<\\/")
     n_groups = len(public_tracks[0]["items"]) if public_tracks else 0
     page_title = f"分享预测 · {title_main}（{n_groups}组匿名）" if share_mode else f"{title_main} · 五档盲选与偏好看板（{n_groups}组）"
     sub = "匿名独立洗牌 · 零来源零揭晓数据" if share_mode else "5 档打分 · 好段/差段双向标注 · 自动沉淀偏好库 · 手动揭晓看均分榜"
@@ -346,7 +347,8 @@ function buildPrefRecords() {{
   }});
   Object.values(state.good || {{}}).forEach(x => {{
     const model = secAll ? (secAll.tracks[x.trackId]?.[x.letter]?.label || "") : "";
-    recs.push({{ schema:"lawh-pref-v1", type:"good_paragraph", track:x.trackId, kind:x.kind||"", letter:x.letter, model_label:model, paragraph_index:x.idx+1, reason_tags:["好段收藏"], text:x.text, ts:new Date().toISOString() }});
+    const gtags = ["好段收藏", ...(x.tags||[])];
+    recs.push({{ schema:"lawh-pref-v1", type:"good_paragraph", track:x.trackId, kind:x.kind||"", letter:x.letter, model_label:model, paragraph_index:x.idx+1, reason_tags:gtags, comment:x.comment||"", text:x.text, ts:new Date().toISOString() }});
   }});
   Object.values(state.bad || {{}}).forEach(x => {{
     const model = secAll ? (secAll.tracks[x.trackId]?.[x.letter]?.label || "") : "";
@@ -388,10 +390,25 @@ function toggleGood(tid, letter, idx) {{
     delete state.bad[k];
     const tr = DATA.tracks.find(x => x.id === tid);
     const p = tr?.items.find(x => x.letter === letter)?.paras[idx]; if (!p) return;
-    state.good[k] = {{ trackId:tid, label:tr.label, kind:tr.kind, letter, idx, text:p.text }};
-    toast("已标为好段");
+    state.good[k] = {{ trackId:tid, label:tr.label, kind:tr.kind, letter, idx, text:p.text, tags:[], comment:"" }};
+    toast("已标为好段，可在下方留评论或微调建议");
   }}
   saveState(); render();
+}}
+function toggleGoodTag(tid, letter, idx, tag) {{
+  const k = `${{tid}}::${{letter}}::${{idx}}`;
+  if (!state.good[k]) return;
+  const arr = state.good[k].tags || [];
+  const i = arr.indexOf(tag);
+  if (i >= 0) arr.splice(i, 1); else arr.push(tag);
+  state.good[k].tags = arr;
+  saveState(); render();
+}}
+function setGoodComment(tid, letter, idx, val) {{
+  const k = `${{tid}}::${{letter}}::${{idx}}`;
+  if (!state.good[k]) return;
+  state.good[k].comment = val;
+  saveState();
 }}
 function toggleBad(tid, letter, idx) {{
   const k = `${{tid}}::${{letter}}::${{idx}}`;
@@ -446,6 +463,7 @@ function renderTrackView() {{
   const parasHtml = item.paras.map((p,i) => {{
     const k = `${{tr.id}}::${{item.letter}}::${{i}}`;
     const isG = !!state.good[k], isB = !!state.bad[k];
+    const gTags = isG ? `<div class="bad-tags">${{(DATA.goodTags||["真声顺口","比喻到位","逻辑丝滑","细节扎实","结尾有力","可再微调"]).map(t => `<span class="btag ${{(state.good[k].tags||[]).includes(t)?'on':''}}" style="${{(state.good[k].tags||[]).includes(t)?'background:#15803d;border-color:#15803d;color:#fff;':'border-color:#86efac;color:#166534;'}}" onclick="toggleGoodTag('${{tr.id}}','${{item.letter}}',${{i}},'${{t}}')">${{t}}</span>`).join("")}}<input style="flex:1;min-width:170px;padding:3px 8px;font-size:11.5px;border:1px solid #86efac;border-radius:999px;background:#fff;" placeholder="给这段好段留评论或微调建议（自动保存）" value="${{esc(state.good[k].comment||'')}}" oninput="setGoodComment('${{tr.id}}','${{item.letter}}',${{i}},this.value)"></div>` : "";
     const bTags = isB ? `<div class="bad-tags">${{DATA.badTags.map(t => `<span class="btag ${{(state.bad[k].tags||[]).includes(t)?'on':''}}" onclick="toggleBadTag('${{tr.id}}','${{item.letter}}',${{i}},'${{t}}')">${{t}}</span>`).join("")}}<input style="flex:1;min-width:150px;padding:2px 7px;font-size:11.5px;border:1px solid #fca5a5;border-radius:999px;" placeholder="其他原因（手动输入）" value="${{esc(state.bad[k].other_reason||'')}}" oninput="setBadOther('${{tr.id}}','${{item.letter}}',${{i}},this.value)"></div>` : "";
     const extraHits = (state.customBanned||[]).filter(w => p.text.includes(w));
     const extraBadge = extraHits.length ? `<div style="margin-top:4px;font-size:11px;color:#b45309;">自定义命中：${{esc(extraHits.join("、"))}}</div>` : "";
@@ -454,7 +472,7 @@ function renderTrackView() {{
       <div class="p-actions">
         <button class="pbtn ${{isG?'g-on':''}}" onclick="toggleGood('${{tr.id}}','${{item.letter}}',${{i}})">${{isG?'★ 好段':'☆ 喜欢'}}</button>
         <button class="pbtn ${{isB?'b-on':''}}" onclick="toggleBad('${{tr.id}}','${{item.letter}}',${{i}})">${{isB?'✕ 差段':'✕ 不喜欢'}}</button>
-      </div>${{inner}}${{extraBadge}}${{bTags}}</div>`;
+      </div>${{inner}}${{extraBadge}}${{gTags}}${{bTags}}</div>`;
   }}).join("");
   const srcHtml = view.showSrc ? `<div class="panel src-panel"><div style="font-weight:700;margin-bottom:8px;">公开事实台账与红线</div><pre>${{esc(tr.source)}}</pre></div>` : "";
   const revHtml = sec ? `<div class="reveal-inline"><strong>${{item.letter}} = ${{esc(sec.label)}}</strong>（${{esc(sec.family)}}）· 底模：<code>${{esc(sec.served)}}</code> · SHA：<code>${{esc(sec.sha12)}}</code></div>` : "";
@@ -480,7 +498,7 @@ function renderSummaryView() {{
   const totalCnt = DATA.tracks.reduce((a,t)=>a+t.items.length,0);
   let detailHtml = "";
   if (secAll) {{ {board_js} }}
-  const gHtml = gList.length ? gList.map(x => `<div class="kept-item good"><div style="font-size:11.5px;color:var(--muted);margin-bottom:3px;">${{esc(x.label)}} · ${{x.letter}}${{secAll?' / '+esc(secAll.tracks[x.trackId]?.[x.letter]?.label||''):''}} · 第${{x.idx+1}}段</div>${{esc(x.text)}}</div>`).join("") : `<p style="color:var(--muted);margin:0;">暂无好段标注。</p>`;
+  const gHtml = gList.length ? gList.map(x => `<div class="kept-item good"><div style="font-size:11.5px;color:#166534;margin-bottom:3px;">${{esc(x.label)}} · ${{x.letter}}${{secAll?' / '+esc(secAll.tracks[x.trackId]?.[x.letter]?.label||''):''}} · 第${{x.idx+1}}段 ${{(x.tags||[]).length||x.comment?'｜亮点/建议：'+esc([...(x.tags||[]), ...(x.comment?['评论:'+x.comment]:[])].join('、')):''}}</div>${{esc(x.text)}}</div>`).join("") : `<p style="color:var(--muted);margin:0;">暂无好段标注。</p>`;
   const bHtml = bList.length ? bList.map(x => `<div class="kept-item bad"><div style="font-size:11.5px;color:#991b1b;margin-bottom:3px;">${{esc(x.label)}} · ${{x.letter}}${{secAll?' / '+esc(secAll.tracks[x.trackId]?.[x.letter]?.label||''):''}} · 第${{x.idx+1}}段 ${{(x.tags||[]).length || x.other_reason ?'｜原因：'+esc([...(x.tags||[]), ...(x.other_reason?['其他:'+x.other_reason]:[])].join('、')):''}}</div>${{esc(x.text)}}</div>`).join("") : `<p style="color:var(--muted);margin:0;">暂无差段标注。</p>`;
   return `${{renderTrackStrip()}}
     <div class="panel" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
@@ -579,7 +597,10 @@ document.getElementById("exportMdBtn").onclick = () => {{
     md += `- [${{tid}} · ${{tag}}] **${{TIER_LABEL[v]}} (${{v}}分)**${{note?' ｜ '+note:''}}\\n`;
   }});
   md += `\\n## 二、好段收藏（${{Object.keys(state.good).length}}）\\n`;
-  Object.values(state.good).forEach(x => md += `- [${{x.label}} · ${{x.letter}} · 第${{x.idx+1}}段] ${{x.text}}\\n`);
+  Object.values(state.good).forEach(x => {{
+    const gmeta = [...(x.tags||[]), ...(x.comment?['评论:'+x.comment]:[])].join("、");
+    md += `- [${{x.label}} · ${{x.letter}} · 第${{x.idx+1}}段${{gmeta?' | 亮点/建议：'+gmeta:''}}] ${{x.text}}\\n`;
+  }});
   md += `\\n## 三、差段标注（${{Object.keys(state.bad).length}}）\\n`;
   Object.values(state.bad).forEach(x => {{
     const reasons = [...(x.tags||[]), ...(x.other_reason?['其他:'+x.other_reason]:[])].join("、")||"未选";
