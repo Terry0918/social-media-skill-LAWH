@@ -279,6 +279,36 @@ th {{ background:#faf9f5; font-weight:600; white-space:nowrap; }}
 .kept-item.bad {{ background:#fef2f2; border-color:#fecaca; }}
 .toast {{ position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:8px 16px; border-radius:999px; font-size:13px; opacity:0; pointer-events:none; transition:.2s; z-index:99; }}
 .toast.show {{ opacity:1; }}
+/* v3.3 同步：快速 2/3 篇横向对比 + 点段直弹轻量逐句精校浮窗（Open Design 温润纸感） */
+.para {{ cursor:pointer; transition:background .15s, box-shadow .15s; border-radius:10px; }}
+.para:hover {{ background:#fffaf1; box-shadow:inset 3px 0 0 #d97706; }}
+.compare-grid {{ display:grid; gap:12px; align-items:start; }}
+.compare-grid.cols-2 {{ grid-template-columns:repeat(2,minmax(0,1fr)); }}
+.compare-grid.cols-3 {{ grid-template-columns:repeat(3,minmax(0,1fr)); }}
+.cmp-card {{ background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px 16px; }}
+.cmp-card.pinned {{ border:2px solid #d97706; background:#fffdf7; }}
+.cmp-empty {{ border:1px dashed #cbd5e1; border-radius:14px; padding:40px 14px; text-align:center; color:#94a3b8; font-size:13px; background:#faf8f4; }}
+.cmp-hdr {{ display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:8px; padding-bottom:8px; border-bottom:1px dashed var(--line); }}
+.pin-btn {{ border:1px solid var(--line); background:#fff; border-radius:999px; font-size:11.5px; padding:2px 9px; cursor:pointer; }}
+.pin-btn.on {{ background:#d97706; border-color:#d97706; color:#fff; font-weight:700; }}
+.qbar {{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:10px; font-size:12px; }}
+.qbtn {{ border:1px solid var(--line); background:#fff; border-radius:8px; padding:4px 10px; cursor:pointer; font-size:12px; font-weight:600; }}
+.qbtn.on {{ background:var(--ink); color:#fff; border-color:var(--ink); }}
+.sent-badge {{ display:inline-block; margin-top:4px; font-size:11px; background:#eef8f5; color:#165c50; border:1px solid #c9ded9; border-radius:999px; padding:1px 8px; cursor:pointer; }}
+dialog#arenaSentDlg {{ width:min(780px,88vw); max-height:78vh; border:1px solid #ded8cc; border-radius:18px; padding:0; background:#fbf9f5; color:var(--ink); box-shadow:0 24px 70px rgba(24,30,38,.18); overflow:hidden; }}
+dialog#arenaSentDlg[open] {{ display:flex; flex-direction:column; }}
+dialog#arenaSentDlg::backdrop {{ background:rgba(28,32,36,.12); backdrop-filter:blur(2px); }}
+.adlg-hdr {{ display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 18px; background:#fffdf9; border-bottom:1px solid #e7e2d7; }}
+.adlg-body {{ padding:14px 18px; overflow:auto; flex:1; }}
+.adlg-ftr {{ display:flex; justify-content:space-between; align-items:center; padding:10px 18px; border-top:1px solid #e7e2d7; background:#fff; font-size:12.5px; }}
+.asent-row {{ background:#fff; border:1px solid #e2ddd3; border-radius:12px; padding:10px 12px; margin-bottom:10px; }}
+.asent-row.starred {{ border-color:#d99800; background:#fffdf4; }}
+.asent-btn {{ border:1px solid #d1d5db; background:#fff; border-radius:999px; font-size:11.5px; padding:2px 9px; cursor:pointer; margin-right:4px; }}
+.asent-btn.on-good {{ background:#dcfce7; border-color:#22c55e; color:#166534; font-weight:700; }}
+.asent-btn.on-tweak {{ background:#fef3c7; border-color:#f59e0b; color:#92400e; font-weight:700; }}
+.asent-btn.on-drop {{ background:#fee2e2; border-color:#ef4444; color:#991b1b; font-weight:700; }}
+.asent-btn.on-tag {{ background:#1e2328; border-color:#1e2328; color:#fff; }}
+.asent-btn.on-star {{ background:#ffdf80; border-color:#d99800; color:#613b00; font-weight:700; }}
 </style>
 </head>
 <body>
@@ -321,6 +351,17 @@ th {{ background:#faf9f5; font-weight:600; white-space:nowrap; }}
   <div id="app"></div>
 </div>
 <div class="toast" id="toast"></div>
+<dialog id="arenaSentDlg">
+  <div class="adlg-hdr">
+    <div><strong id="adlgTitle">逐句精校</strong><div style="font-size:11.5px;color:#68737e;" id="adlgSub"></div></div>
+    <button class="qbtn" onclick="closeArenaSent()">收起 (Esc)</button>
+  </div>
+  <div class="adlg-body" id="adlgBody"></div>
+  <div class="adlg-ftr">
+    <span id="adlgStats"></span>
+    <button class="qbtn on" onclick="closeArenaSent()">保存并收起</button>
+  </div>
+</dialog>
 <script>
 const DATA = {data_json};
 {secret_line}
@@ -328,7 +369,7 @@ const STORE_KEY = "{store_key}";
 const TIERS = [[5,"最好"],[4,"很好"],[3,"一般"],[2,"较差"],[1,"差"]];
 const TIER_LABEL = {{5:"最好",4:"很好",3:"一般",2:"较差",1:"差"}};
 let state = loadState();
-let view = {{ mode:"track", trackId:DATA.tracks[0].id, letter:DATA.tracks[0].items[0].letter, showSrc:false, showRules:false }};
+let view = {{ mode:"track", trackId:DATA.tracks[0].id, letter:DATA.tracks[0].items[0].letter, showSrc:false, showRules:false, qSize:1, pinned:null, qPage:0 }};
 let SECRET = null;
 {reveal_js}
 function loadState() {{
@@ -355,6 +396,9 @@ function buildPrefRecords() {{
     const tags = [...(x.tags||[])];
     if ((x.other_reason||"").trim()) tags.push("其他:" + x.other_reason.trim());
     recs.push({{ schema:"lawh-pref-v1", type:"bad_paragraph", track:x.trackId, kind:x.kind||"", letter:x.letter, model_label:model, paragraph_index:x.idx+1, reason_tags:tags, other_reason:x.other_reason||"", text:x.text, ts:new Date().toISOString() }});
+  }});
+  Object.entries(state.sentReviews || {{}}).forEach(([sk, sv]) => {{
+    recs.push({{ schema:"lawh-pref-v2", type:"sentence_review", key:sk, rate:sv.rate||"", tags:sv.tags||[], starred:!!sv.starred, comment:sv.comment||"", text:sv.text||"", ts:new Date().toISOString() }});
   }});
   return recs;
 }}
@@ -448,8 +492,129 @@ function renderTrackStrip() {{
     return `<button class="${{cls}}" onclick="openTrack('${{t.id}}')">${{esc(t.label)}} <span class="dot">已评 ${{done}}/${{t.items.length}}</span></button>`;
   }}).join("") + `</div>`;
 }}
+// v3.3 逐句精校浮窗（点击段落直接弹出）+ 快速 2/3 篇横向对比（支持固定基准 + 翻页）
+const ASENT_TAGS = ["不AI很自然","比喻到位","逻辑顺滑","金句感","AI味重","播报腔","逻辑断层","改碎了","缺主语"];
+let activeArenaSent = null;
+function splitZhSents(txt) {{
+  const parts = String(txt||"").split(/([。！？!?；;]+)/);
+  const out = []; let buf = "";
+  for (const p of parts) {{
+    if (!p) continue; buf += p;
+    if (/^[。！？!?；;]+$/.test(p)) {{ if (buf.trim()) out.push(buf.trim()); buf = ""; }}
+  }}
+  if (buf.trim()) out.push(buf.trim());
+  return out;
+}}
+function sentSummaryBadge(tid, letter, pidx, text) {{
+  const prefix = `${{tid}}::${{letter}}::${{pidx}}::`;
+  const list = Object.entries(state.sentReviews||{{}}).filter(([k,v]) => k.startsWith(prefix) && (v.rate||v.starred||(v.tags||[]).length||(v.comment||"").trim()));
+  if (!list.length) return "";
+  const st = list.filter(([,v])=>v.starred).length;
+  const g = list.filter(([,v])=>v.rate==="good").length;
+  const b = list.filter(([,v])=>v.rate==="drop").length;
+  const tip = list.map(([k,v]) => `句${{Number(k.split("::").pop())+1}} [${{v.rate||"评"}} ${{v.starred?"★":""}} ${{(v.tags||[]).join("/")}}] ${{v.comment||v.text.slice(0,28)}}`).join("\\n");
+  return `<div class="sent-badge" title="${{esc(tip)}}" onclick="event.stopPropagation();openArenaSent('${{tid}}','${{letter}}',${{pidx}})">已精校 ${{list.length}} 句 · ★${{st}} · 好${{g}}/差${{b}}</div>`;
+}}
+function openArenaSent(tid, letter, pidx) {{
+  if (window.getSelection && window.getSelection().toString()) return;
+  const tr = DATA.tracks.find(x => x.id === tid);
+  const it = tr?.items.find(x => x.letter === letter);
+  const para = it?.paras[pidx]; if (!para) return;
+  activeArenaSent = {{ tid, letter, pidx, sents: splitZhSents(para.text) }};
+  document.getElementById("adlgTitle").textContent = `${{tr.label}} · ${{letter}} · 第 ${{pidx+1}} 段逐句精校`;
+  document.getElementById("adlgSub").textContent = "评价（好/一般/差）· 快捷标签 · ★重点摘录 · 评论自动写入本地偏好库";
+  renderArenaSentBody();
+  document.getElementById("arenaSentDlg").showModal();
+}}
+function renderArenaSentBody() {{
+  if (!activeArenaSent) return;
+  const {{ tid, letter, pidx, sents }} = activeArenaSent;
+  state.sentReviews = state.sentReviews || {{}};
+  let done = 0, stars = 0;
+  document.getElementById("adlgBody").innerHTML = sents.map((s, si) => {{
+    const k = `${{tid}}::${{letter}}::${{pidx}}::${{si}}`;
+    const r = state.sentReviews[k] || {{ rate:"", tags:[], starred:false, comment:"", text:s }};
+    if (r.rate || r.starred || (r.tags||[]).length || (r.comment||"").trim()) done++;
+    if (r.starred) stars++;
+    return `<div class="asent-row ${{r.starred?"starred":""}}">
+      <div style="font-size:13.5px;margin-bottom:7px;"><b>句 ${{si+1}}：</b>${{esc(s)}}</div>
+      <div style="margin-bottom:5px;">
+        <button class="asent-btn ${{r.rate==="good"?"on-good":""}}" onclick="setArenaSent('${{k}}','rate','good')">好（喜欢）</button>
+        <button class="asent-btn ${{r.rate==="tweak"?"on-tweak":""}}" onclick="setArenaSent('${{k}}','rate','tweak')">一般（微调）</button>
+        <button class="asent-btn ${{r.rate==="drop"?"on-drop":""}}" onclick="setArenaSent('${{k}}','rate','drop')">差（不喜欢）</button>
+        <button class="asent-btn ${{r.starred?"on-star":""}}" onclick="setArenaSent('${{k}}','star',1)">★ 重点摘录</button>
+      </div>
+      <div style="margin-bottom:5px;">${{ASENT_TAGS.map(t => `<button class="asent-btn ${{(r.tags||[]).includes(t)?"on-tag":""}}" onclick="setArenaSent('${{k}}','tag','${{t}}')">${{t}}</button>`).join("")}}</div>
+      <input style="width:100%;padding:5px 8px;border:1px solid #cbd5e1;border-radius:7px;font-size:12.5px;" placeholder="喜欢/不喜欢这句哪里？怎么改更好？（自动保存）" value="${{esc(r.comment||"")}}" oninput="setArenaSentComment('${{k}}',this.value)">
+    </div>`;
+  }}).join("");
+  document.getElementById("adlgStats").textContent = `本段已校 ${{done}}/${{sents.length}} 句 · 摘录 ${{stars}} 句`;
+}}
+function setArenaSent(k, kind, val) {{
+  state.sentReviews = state.sentReviews || {{}};
+  const [tid,letter,pidx,si] = k.split("::");
+  const txt = activeArenaSent.sents[Number(si)] || "";
+  const cur = state.sentReviews[k] || {{ rate:"", tags:[], starred:false, comment:"", text:txt }};
+  cur.text = txt;
+  if (kind === "rate") cur.rate = cur.rate === val ? "" : val;
+  else if (kind === "star") cur.starred = !cur.starred;
+  else if (kind === "tag") {{
+    const i = cur.tags.indexOf(val);
+    if (i >= 0) cur.tags.splice(i,1); else cur.tags.push(val);
+  }}
+  state.sentReviews[k] = cur;
+  saveState(); renderArenaSentBody();
+}}
+function setArenaSentComment(k, val) {{
+  state.sentReviews = state.sentReviews || {{}};
+  const si = Number(k.split("::").pop());
+  const txt = activeArenaSent?.sents[si] || "";
+  const cur = state.sentReviews[k] || {{ rate:"", tags:[], starred:false, comment:"", text:txt }};
+  cur.text = txt; cur.comment = val;
+  state.sentReviews[k] = cur; saveState();
+}}
+function closeArenaSent() {{
+  document.getElementById("arenaSentDlg").close();
+  activeArenaSent = null; render();
+}}
+function setArenaQSize(n) {{ view.qSize = n; view.qPage = 0; render(); }}
+function toggleArenaPin(l) {{ view.pinned = view.pinned === l ? null : l; view.qPage = 0; render(); }}
+function arenaQStep(d, maxP) {{ view.qPage = Math.max(0, Math.min(maxP-1, view.qPage + d)); render(); }}
+
 function renderTrackView() {{
   const tr = DATA.tracks.find(x => x.id === view.trackId) || DATA.tracks[0];
+  const qSize = view.qSize || 1;
+  if (qSize > 1) {{
+    const pinnedItem = view.pinned ? tr.items.find(x => x.letter === view.pinned) : null;
+    const rest = pinnedItem ? tr.items.filter(x => x.letter !== view.pinned) : tr.items;
+    const per = pinnedItem ? Math.max(1, qSize - 1) : qSize;
+    const totalP = Math.max(1, Math.ceil(rest.length / per));
+    if (view.qPage >= totalP) view.qPage = totalP - 1;
+    const slice = rest.slice(view.qPage * per, view.qPage * per + per);
+    const cols = pinnedItem ? [pinnedItem, ...slice] : slice;
+    const empties = Math.max(0, qSize - cols.length);
+    const qBar = `<div class="qbar">
+      <button class="qbtn" onclick="setArenaQSize(1)">单篇精评</button>
+      <button class="qbtn ${{qSize===2?"on":""}}" onclick="setArenaQSize(2)">快速2篇</button>
+      <button class="qbtn ${{qSize===3?"on":""}}" onclick="setArenaQSize(3)">快速3篇</button>
+      <button class="qbtn" onclick="arenaQStep(-1,${{totalP}})">‹ 上一组</button>
+      <span>第 ${{view.qPage+1}}/${{totalP}} 组（点击任意段落即可弹浮窗逐句精校）</span>
+      <button class="qbtn" onclick="arenaQStep(1,${{totalP}})">下一组 ›</button>
+    </div>`;
+    const cards = cols.map(it => {{
+      const lv = state.tiers[`${{tr.id}}::${{it.letter}}`] || 0;
+      const isPin = view.pinned === it.letter;
+      const pHtml = it.paras.map((p,i) => `<div class="para" onclick="openArenaSent('${{tr.id}}','${{it.letter}}',${{i}})">${{p.kind==="h2"?`<h2>${{esc(p.text)}}</h2>`:`<p>${{esc(p.text)}}</p>`}}${{sentSummaryBadge(tr.id,it.letter,i,p.text)}}</div>`).join("");
+      const tBtns = TIERS.map(([v,lbl]) => `<button class="tb ${{lv===v?'s'+v:''}}" style="padding:2px 7px;font-size:11px;" onclick="setTier('${{tr.id}}','${{it.letter}}',${{v}})">${{lbl}}${{v}}</button>`).join("");
+      return `<div class="cmp-card ${{isPin?"pinned":""}}">
+        <div class="cmp-hdr"><strong>${{it.letter}} · ${{it.words}}字</strong><button class="pin-btn ${{isPin?"on":""}}" onclick="toggleArenaPin('${{it.letter}}')">${{isPin?"已固定最左":"📌 固定最左"}}</button></div>
+        <div style="margin-bottom:8px;display:flex;gap:4px;flex-wrap:wrap;">${{tBtns}}</div>
+        <div style="font-weight:700;font-size:15px;margin-bottom:8px;color:#b84a39;">${{esc(it.title||it.letter)}}</div>
+        ${{pHtml}}
+      </div>`;
+    }}).join("") + Array.from({{length:empties}}, ()=>`<div class="cmp-empty">空位（本组无更多稿件）</div>`).join("");
+    return `${{renderTrackStrip()}}${{qBar}}<div class="compare-grid cols-${{qSize}}">${{cards}}</div>`;
+  }}
   const item = tr.items.find(x => x.letter === view.letter) || tr.items[0];
   const myLv = state.tiers[`${{tr.id}}::${{item.letter}}`] || 0;
   const sec = {sec_track_js};
@@ -468,15 +633,15 @@ function renderTrackView() {{
     const extraHits = (state.customBanned||[]).filter(w => p.text.includes(w));
     const extraBadge = extraHits.length ? `<div style="margin-top:4px;font-size:11px;color:#b45309;">自定义命中：${{esc(extraHits.join("、"))}}</div>` : "";
     const inner = p.kind==="h2" ? `<h2>${{esc(p.text)}}</h2>` : p.kind==="h3" ? `<h3>${{esc(p.text)}}</h3>` : `<p>${{esc(p.text)}}</p>`;
-    return `<div class="para ${{isG?'good':isB?'bad':''}}">
-      <div class="p-actions">
+    return `<div class="para ${{isG?'good':isB?'bad':''}}" onclick="openArenaSent('${{tr.id}}','${{item.letter}}',${{i}})" title="点击弹出本段逐句精校浮窗">
+      <div class="p-actions" onclick="event.stopPropagation()">
         <button class="pbtn ${{isG?'g-on':''}}" onclick="toggleGood('${{tr.id}}','${{item.letter}}',${{i}})">${{isG?'★ 好段':'☆ 喜欢'}}</button>
         <button class="pbtn ${{isB?'b-on':''}}" onclick="toggleBad('${{tr.id}}','${{item.letter}}',${{i}})">${{isB?'✕ 差段':'✕ 不喜欢'}}</button>
-      </div>${{inner}}${{extraBadge}}${{gTags}}${{bTags}}</div>`;
+      </div>${{inner}}${{sentSummaryBadge(tr.id,item.letter,i,p.text)}}${{extraBadge}}<div onclick="event.stopPropagation()">${{gTags}}${{bTags}}</div></div>`;
   }}).join("");
   const srcHtml = view.showSrc ? `<div class="panel src-panel"><div style="font-weight:700;margin-bottom:8px;">公开事实台账与红线</div><pre>${{esc(tr.source)}}</pre></div>` : "";
   const revHtml = sec ? `<div class="reveal-inline"><strong>${{item.letter}} = ${{esc(sec.label)}}</strong>（${{esc(sec.family)}}）· 底模：<code>${{esc(sec.served)}}</code> · SHA：<code>${{esc(sec.sha12)}}</code></div>` : "";
-  return `${{renderTrackStrip()}}<div class="layout ${{view.showSrc?'with-src':''}}">${{srcHtml}}<div class="panel">
+  return `${{renderTrackStrip()}}<div class="qbar"><button class="qbtn on" onclick="setArenaQSize(1)">单篇精评</button><button class="qbtn" onclick="setArenaQSize(2)">快速2篇</button><button class="qbtn" onclick="setArenaQSize(3)">快速3篇（可固定最左）</button><span style="color:#6b7280;">点击任意段落可弹出逐句精校浮窗</span></div><div class="layout ${{view.showSrc?'with-src':''}}">${{srcHtml}}<div class="panel">
     <div class="letter-row">${{letterBtns}}</div>
     ${{revHtml}}
     <div class="tier-bar"><span class="lbl">给本篇打 5 档分：</span>${{tierBtns}}</div>

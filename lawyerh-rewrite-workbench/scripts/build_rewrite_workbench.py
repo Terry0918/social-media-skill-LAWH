@@ -299,8 +299,17 @@ def build_html(title: str, subtitle: str, base_label: str, base_doc: dict, varia
   .nm-badge.same { background:#e2e8f0; color:#334155; }
   .nm-badge.del { background:#fee2e2; color:#991b1b; }
   .nm-badge.add { background:#dcfce7; color:#166534; }
-  .para-item { padding:6px 0; border-bottom:1px dashed #ebe5d8; }
+  .para-item { padding:7px 8px; margin:0 -8px; border-radius:9px; border-bottom:1px dashed #ebe5d8; transition:background .15s, box-shadow .15s; cursor:pointer; }
+  .para-item:hover { background:#fff7eb; box-shadow:inset 3px 0 0 #d97706; }
+  .para-item:focus-visible { outline:2px solid #d97706; outline-offset:1px; background:#fff7eb; }
+  .para-jump-hint { display:none; float:right; font-size:10.5px; color:#b45309; font-weight:600; background:#fef3c7; padding:0 6px; border-radius:999px; margin-left:6px; }
+  .para-item:hover .para-jump-hint { display:inline-block; }
   .para-item:last-of-type { border-bottom:none; }
+  .pair.flash { animation: flashRow 1.5s ease; }
+  @keyframes flashRow { 0%,25% { box-shadow:0 0 0 3px #f59e0b66; background:#fffbeb; } 100% { box-shadow:none; } }
+  .empty-slot { background:#faf8f4 !important; color:#94a3b8; text-align:center; vertical-align:middle !important; border-style:dashed !important; font-size:13px; }
+  .pager-bar { display:inline-flex; align-items:center; gap:4px; padding:2px 6px; border-radius:8px; background:#efeae0; font-size:12px; color:#334155; }
+  .pin-btn.pinned { background:#d97706; border-color:#d97706; color:#fff; font-weight:700; }
   .para-tag { font-size:10px; color:#6b7280; background:#f3f4f6; padding:0 5px; border-radius:4px; margin-right:5px; }
   .p-h2 { font-weight:700; font-size:14.5px; color:#111827; padding-left:7px; border-left:3px solid var(--accent); margin:2px 0; }
   .diff-ins { background:#bbf7d0; color:#14532d; padding:0 2px; border-radius:3px; }
@@ -347,16 +356,17 @@ def build_html(title: str, subtitle: str, base_label: str, base_doc: dict, varia
   .cbtn:hover {border-color:#737f8e}
   footer {font-size:11px;text-align:center;color:var(--muted);padding:1px 8px 5px}
   #collect {color:#845009;border-color:#e2c083;background:#fff8df}
-  dialog {position:fixed;inset:auto;margin:0;padding:0;width:min(920px,88vw);max-width:none;height:min(770px,82vh);max-height:82dvh;border:1px solid #c7c5be;border-radius:16px;color:var(--ink);box-shadow:0 18px 65px #18273540;background:var(--bg)}
+  dialog {position:fixed;inset:auto;margin:0;padding:0;width:min(820px,84vw);max-width:none;height:min(680px,78vh);max-height:78dvh;border:1px solid #ded8cc;border-radius:18px;color:var(--ink);box-shadow:0 24px 70px rgba(24,30,38,.18), 0 2px 8px rgba(24,30,38,.06);background:#fbf9f5}
   dialog[open] {display:flex;flex-direction:column}
-  dialog::backdrop {background:rgba(22,30,38,.19)}
-  dialog.collecting {width:min(670px,88vw);height:min(610px,76vh)}
-  .dialog-top {padding:12px 16px;background:#24303b;color:#fff;cursor:move;touch-action:none;user-select:none;gap:12px}
-  .dialog-top h2 {margin:0;font-size:16px;line-height:1.45;overflow-wrap:anywhere}
-  .dialog-top h2::before {content:"⠿";color:#bdc6ce;margin-right:8px}
-  .dialog-top small {display:block;color:#d4dde4;margin-top:3px;font-size:12px}
+  dialog::backdrop {background:rgba(28,32,36,.12);backdrop-filter:blur(2px)}
+  dialog.collecting {width:min(640px,86vw);height:min(580px,74vh)}
+  .dialog-top {padding:12px 18px;background:#fffdf9;color:var(--ink);border-bottom:1px solid #e7e2d7;cursor:move;touch-action:none;user-select:none;gap:12px}
+  .dialog-top h2 {margin:0;font-size:15.5px;line-height:1.4;overflow-wrap:anywhere;color:#1c2126}
+  .dialog-top h2::before {content:"⋮⋮";color:#b8b0a1;margin-right:8px;letter-spacing:-2px}
+  .dialog-top small {display:block;color:#68737e;margin-top:2px;font-size:11.5px}
   .dialog-top nav {display:flex;gap:5px;flex:none}
-  .dialog-top button {font-size:12px;padding:5px 9px}
+  .dialog-top button {font-size:11.5px;padding:4px 9px;border:1px solid #ddd6c9;background:#fff;color:#334155;border-radius:8px}
+  .dialog-top button:hover {background:#f3efe7;border-color:#bfb6a5}
   button:disabled {cursor:default;opacity:.42}
   .dialog-body {overflow:auto;overscroll-behavior:contain;flex:1;padding:14px 17px;scrollbar-gutter:stable;overflow-wrap:anywhere}
   .dialog-bottom {border-top:1px solid var(--line);background:#fff;padding:10px 16px;font-size:13px;color:#495562}
@@ -431,7 +441,7 @@ def build_html(title: str, subtitle: str, base_label: str, base_doc: dict, varia
 <header>
   <div class="hdr-row">
     <div>
-      <div class="brand">LAWYERH-REWRITE-WORKBENCH v3.0 · 浮窗逐句精校</div>
+      <div class="brand">LAWYERH-REWRITE-WORKBENCH v3.1 · 点段直跳浮窗精校 + 快速横向对比</div>
       <h1 id="pageTitle"></h1>
       <div class="sub">
         <span id="pageSub"></span> · 出品：<strong>黄泰瑜（懂点技术的黄律师 / LAWH）</strong> ·
@@ -447,6 +457,16 @@ def build_html(title: str, subtitle: str, base_label: str, base_doc: dict, varia
     <button class="ctrl active" id="diffBtn" onclick="toggleDiff()">差异高亮：开</button>
     <button class="ctrl" onclick="scrollSheet(-440)">← 向左看</button>
     <button class="ctrl" onclick="scrollSheet(440)">向右看 →</button>
+    <span class="pager-bar" id="quickBar">
+      <button class="ctrl active" data-qmode="0" onclick="setQuickMode(0)">全部横滑</button>
+      <button class="ctrl" data-qmode="3" onclick="setQuickMode(3)">快速3篇</button>
+      <button class="ctrl" data-qmode="2" onclick="setQuickMode(2)">快速2篇</button>
+      <span id="pagerWrap" style="display:none;align-items:center;gap:4px;margin-left:4px;">
+        <button class="ctrl" onclick="pageStep(-1)">‹ 上一组</button>
+        <span id="pageInfo" style="font-size:11.5px;min-width:52px;text-align:center;"></span>
+        <button class="ctrl" onclick="pageStep(1)">下一组 ›</button>
+      </span>
+    </span>
     <div id="colToggles" class="btn-group"></div>
   </div>
   <div class="btn-group">
@@ -489,6 +509,42 @@ const negative = ["AI味重","播报腔","逻辑断层","啰嗦免责","改碎�
 const versions = [{...DATA.base,id:"base",label:DATA.baseLabel}, ...DATA.variants];
 const visible = new Set(versions.map(v => v.id));
 let showDiff = true, marks = {}, saved = true, current = null, returnFocus;
+let quickMode = 0, pinnedId = "base", pageIdx = 0;
+function setQuickMode(n) {
+  quickMode = n;
+  pageIdx = 0;
+  for (const b of document.querySelectorAll("[data-qmode]")) b.classList.toggle("active", Number(b.dataset.qmode) === n);
+  renderSheet();
+}
+function togglePin(id) {
+  if (!quickMode) {
+    pinnedId = id;
+    toast("已设为固定基准（切到「快速3篇/2篇」立即固定最左）");
+  } else {
+    pinnedId = pinnedId === id ? null : id;
+    pageIdx = 0;
+  }
+  renderSheet();
+}
+function pageStep(d) {
+  const {totalPages} = computeQuickCols();
+  pageIdx = Math.max(0, Math.min(totalPages - 1, pageIdx + d));
+  renderSheet();
+}
+function computeQuickCols() {
+  const pool = versions.filter(v => visible.has(v.id));
+  if (!quickMode) return { cols: pool, emptySlots: 0, totalPages: 1 };
+  const hasPin = pinnedId && pool.some(v => v.id === pinnedId);
+  const pinned = hasPin ? pool.find(v => v.id === pinnedId) : null;
+  const rest = pinned ? pool.filter(v => v.id !== pinnedId) : pool;
+  const perPage = pinned ? Math.max(1, quickMode - 1) : quickMode;
+  const totalPages = Math.max(1, Math.ceil(rest.length / perPage));
+  if (pageIdx >= totalPages) pageIdx = totalPages - 1;
+  const slice = rest.slice(pageIdx * perPage, pageIdx * perPage + perPage);
+  const cols = pinned ? [pinned, ...slice] : slice;
+  const emptySlots = Math.max(0, quickMode - cols.length);
+  return { cols, emptySlots, totalPages };
+}
 let toastTimer;
 function toast(text) {
   $("toast").textContent = text;
@@ -634,8 +690,8 @@ function cellHtml(cell) {
     : idxs.map((i,k)=>{
       const p = v.paras[i];
       const left = isBase ? "" : blk.base.length === idxs.length ? DATA.base.paras[blk.base[k]].text : block.base;
-      return `<div class="para-item">${p.kind !== "p" ? `<div class="p-h2">${esc(p.text)}</div>`
-        : `<span class="para-tag">${isBase?"原":"现"}#${i+1}</span>${diffHtml(left,p.text)}`}</div>`;
+      return `<div class="para-item" role="button" tabindex="0" data-jump-text="${esc(p.text.slice(0,48))}" title="点击直接打开该段逐句精校">${p.kind !== "p" ? `<div class="p-h2"><span class="para-jump-hint">精校 ›</span>${esc(p.text)}</div>`
+        : `<span class="para-jump-hint">精校 ›</span><span class="para-tag">${isBase?"原":"现"}#${i+1}</span>${diffHtml(left,p.text)}`}</div>`;
     }).join("") || "本版未保留这个结构块";
   return `<td class="${isBase?"sticky-col":row&&!idxs.length?"cell-del":""}" id="${esc(key)}" data-key="${esc(key)}">
     <div class="cell-top">${info}<button class="open-review" data-open>▾ 逐句精校</button></div>
@@ -647,12 +703,28 @@ function cellHtml(cell) {
 function renderSheet() {
   hideMini();
   const {scrollLeft,scrollTop} = sheet;
-  const active = versions.filter(v=>visible.has(v.id));
+  const {cols: active, emptySlots, totalPages} = computeQuickCols();
   $("colToggles").innerHTML = DATA.variants.map(v=>`<button class="chip ${visible.has(v.id)?"on":""}" aria-pressed="${visible.has(v.id)}" data-col="${v.id}">${esc(v.label)}</button>`).join("");
-  sheet.innerHTML = `<table class="compare"><thead><tr>${active.map(v=>`<th class="${v.id==="base"?"sticky-col":""}"><div class="col-hdr">
-    <div class="col-title">${v.id==="base"?'<span class="freeze-tag">固定</span>':""}${esc(v.label)}<span class="w-tag">${v.words} 字</span></div>
-    <button class="hdr-btn" data-copy="${v.id}">复制</button></div></th>`).join("")}</tr></thead>
-    <tbody>${rows.map(blk=>`<tr>${active.map(v=>cellHtml(cells.get(`blk::${v.id}::${blk.id}`))).join("")}</tr>`).join("")}</tbody></table>`;
+  const pw = $("pagerWrap");
+  if (pw) {
+    pw.style.display = quickMode ? "inline-flex" : "none";
+    $("pageInfo").textContent = `第 ${pageIdx+1}/${totalPages} 组`;
+  }
+  const emptyTh = Array.from({length: emptySlots}, () => `<th style="opacity:.55;font-weight:500;">空位（无更多稿件）</th>`).join("");
+  const emptyTd = Array.from({length: emptySlots}, () => `<td class="empty-slot">空位</td>`).join("");
+  sheet.innerHTML = `<table class="compare"><thead><tr>${active.map((v,ci)=>{
+    const isPinned = quickMode ? (pinnedId === v.id) : (v.id === "base");
+    const pinLbl = isPinned ? "已固定" : "固定";
+    const stickCls = isPinned && ci === 0 ? "sticky-col" : (!quickMode && v.id === "base" ? "sticky-col" : "");
+    return `<th class="${stickCls}"><div class="col-hdr">
+    <div class="col-title">${isPinned?'<span class="freeze-tag">固定</span>':""}${esc(v.label)}<span class="w-tag">${v.words} 字</span></div>
+    <div style="display:flex;gap:4px;"><button class="hdr-btn pin-btn ${isPinned?"pinned":""}" data-pin="${v.id}" title="固定到最左边作对比基准">📌 ${pinLbl}</button><button class="hdr-btn" data-copy="${v.id}">复制</button></div></div></th>`;
+  }).join("")}${emptyTh}</tr></thead>
+    <tbody>${rows.map(blk=>`<tr>${active.map((v,ci)=>{
+      const rawHtml = cellHtml(cells.get(`blk::${v.id}::${blk.id}`));
+      const stickNow = (quickMode ? (pinnedId === v.id && ci === 0) : v.id === "base");
+      return stickNow ? rawHtml.replace('class="', 'class="sticky-col ') : rawHtml.replace('sticky-col', '');
+    }).join("")}${emptyTd}</tr>`).join("")}</tbody></table>`;
   cells.forEach(refreshBadge);
   sheet.scrollTo(scrollLeft,scrollTop);
   updateStats();
@@ -676,10 +748,23 @@ function toggleDiff() {
 }
 function scrollSheet(dx) {sheet.scrollBy({left:dx,behavior:"smooth"});}
 sheet.addEventListener("click",e=>{
+  const pin = e.target.closest("[data-pin]");
+  if (pin) return togglePin(pin.dataset.pin);
   const open = e.target.closest("[data-open]");
-  if (open) openDialog(cells.get(open.closest("td").dataset.key),open);
+  if (open) return openDialog(cells.get(open.closest("td").dataset.key),open);
   const v = versions.find(v=>v.id===e.target.dataset.copy);
-  if (v) copyText([v.title,v.raw_body].filter(Boolean).join("\n\n"),"已复制纯正文");
+  if (v) return copyText([v.title,v.raw_body].filter(Boolean).join("\n\n"),"已复制纯正文");
+  // 直接点击段落 → 打开浮窗并定位高亮到该段起点（选中文字拖拽复制时不误触发）
+  const pItem = e.target.closest("[data-jump-text]");
+  if (pItem && (!window.getSelection || !window.getSelection().toString())) {
+    openDialog(cells.get(pItem.closest("td").dataset.key), pItem, pItem.dataset.jumpText);
+  }
+});
+sheet.addEventListener("keydown",e=>{
+  if ((e.key==="Enter"||e.key===" ") && e.target.matches("[data-jump-text]")) {
+    e.preventDefault();
+    openDialog(cells.get(e.target.closest("td").dataset.key), e.target, e.target.dataset.jumpText);
+  }
 });
 
 function pairHtml(entry) {
@@ -741,7 +826,7 @@ function positionDialog(x,y) {
   dialog.style.left = Math.max(0,Math.min(x,innerWidth-dialog.offsetWidth))+"px";
   dialog.style.top = Math.max(0,Math.min(y,innerHeight-dialog.offsetHeight))+"px";
 }
-function openDialog(cell,trigger) {
+function openDialog(cell,trigger,jumpText) {
   hideMini();
   returnFocus = {node:trigger,td:trigger.closest("td"),x:sheet.scrollLeft,y:sheet.scrollTop};
   dialog.classList.toggle("collecting",!cell);
@@ -751,6 +836,14 @@ function openDialog(cell,trigger) {
   if (cell) showBlock(cell); else showCollection();
   dialog.showModal();
   positionDialog((innerWidth-dialog.offsetWidth)/2,(innerHeight-dialog.offsetHeight)/2);
+  if (cell && jumpText) {
+    const keyPart = jumpText.replace(/\s+/g,"").slice(0,12);
+    const targetEntry = cell.sentences.find(s => ((s.revised||"")+(s.base||"")).replace(/\s+/g,"").includes(keyPart));
+    if (targetEntry) {
+      const card = [...body.querySelectorAll(".pair")].find(el => el.dataset.key === targetEntry.key);
+      if (card) { card.scrollIntoView({block:"center"}); card.classList.add("flash"); }
+    }
+  }
   body.focus({preventScroll:true});
 }
 function closeDialog() {
