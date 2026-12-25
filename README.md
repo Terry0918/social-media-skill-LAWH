@@ -13,16 +13,18 @@
 | **微信二维码** | `【待放入：docs/contact/wechat_qr.png】`（请勿伪造，作者确认后替换） |
 | **GitHub** | https://github.com/Terry0918/social-media-skill-LAWH |
 
-## `lawyerh-*` 全系统一目录结构
+## `lawyerh-*` 全系统一目录结构（6 大模块）
 
 | 目录 | 定位 | 解决什么真实痛点 |
 |---|---|---|
-| **[`lawyerh-media-arena/`](lawyerh-media-arena/SKILL.md)** | **自媒体大擂台**（盲测打分 + 偏好沉淀 + 1080w 长图） | **从零选题**：同时测新 **Harness（工作台）**、新**模型**、新 **Skill**；遮名五档盲评，**点「☆ 喜欢」和「✕ 不喜欢」都能留评论**，自动写本地 `JSONL` 偏好库 |
-| **[`lawyerh-rewrite-workbench/`](lawyerh-rewrite-workbench/SKILL.md)** | **改写对比工作台 v4.0.0** | 已有多份稿件时，冻结首列按段对照，在原位置看改句，给句、段分别打五档分。可选本地 JSON 自动保存，切换底稿生成定稿 MD。支持 v3 三档和 JSONL 迁移。 |
-| **[`lawyerh-written-rigor-zh/`](lawyerh-written-rigor-zh/SKILL.md)** | **公文与正式文章去 AI 味（逻辑顺滑 v2.0）** | **专治公文“逻辑不顺”**：整合原 `written-rigor-zh` v1.11.0 快照（置于 `legacy-v1/`）与多轮盲测实证，强化“删标题还能接上”因果承接、结论先行、句内轻条件词与双轮回读 |
+| **[`lawyerh-hot-topic-radar/`](lawyerh-hot-topic-radar/SKILL.md)** | **热点监控台（Skill + 轻量 HTML）** | **日常监控 + 一键选点起稿**：固定模板 + `window.RADAR_DATA` 数据分离，单行极简顶栏展示当前监控热点；点选后默认当前会话（或指定多 Agent）生成公众号/长视频/短视频派单提示词 |
+| **[`lawyerh-media-rewrite/`](lawyerh-media-rewrite/SKILL.md)** | **自媒体改写与无损压缩 Skill** | **专管自媒体口语化完整表达**：提炼自 `ZCode + 便宜优先` 实战，先立「公众号母盘」→ 重写压缩为「长视频（950–1,150 字）」与「短视频（380–440 字）」，保主语、少碎片、带旁证、去 AI 味 |
+| **[`lawyerh-rewrite-workbench/`](lawyerh-rewrite-workbench/SKILL.md)** | **改写对比工作台 v4.0.0** | **固定模板 + 数据分离的多列精校看板**：冻结首列原文台账、14px 常显横滚条 + 滚轮横滑、单行极简顶栏、五档评分、整段改写与逐句精校、本地 JSON 自动保存与定稿导出 |
+| **[`lawyerh-media-arena/`](lawyerh-media-arena/SKILL.md)** | **自媒体大擂台**（盲测打分 + 偏好沉淀 + 1080w 长图） | **同题多 Agent / 多模型遮名盲评**：测新工作台、新模型、新 Skill；五档打分 + 外层标黄批注 + 悬停速览，自动写本地 `JSONL` 偏好库 |
+| **[`lawyerh-written-rigor-zh/`](lawyerh-written-rigor-zh/SKILL.md)** | **公文与正式文章去 AI 味（完整自然 v2.1）** | **专治公文“逻辑不顺、僵硬碎片”**：与自媒体 Skill 彻底分开；强化“删标题还能接上”、结论先行、完整主谓句、自然克制有人味与双轮回读 |
 | **[`lawyerh-zhuque-check/`](lawyerh-zhuque-check/README.md)** | **朱雀反 AI 检测独立模块** | 把任意 `runs/` 打包为纯文本队列与回执 CSV 并生成 HTML 报告（绝不绕过验证码、不伪造分数） |
 
-> 历史目录 `huang-media-rewrite-arena/`、`written-rigor-zh/`、`zhuque-ai-check/` 已通过 `git mv` 统一收编进上述 `lawyerh-*` 顶层目录，风格统一清爽。
+> 完整开源体验入口：[热点监控台示例](lawyerh-hot-topic-radar/examples/sample_radar/demo_hot_radar.html) · [改写对比工作台 v4 示例](lawyerh-rewrite-workbench/examples/sample_v4/demo_v4.html) · [多列看板示例](lawyerh-rewrite-workbench/examples/sample_v4/demo_columns_v4.html) · [盲选擂台纯净示例](lawyerh-media-arena/examples/sample_blind_arena/demo_arena_v33_sample.html)
 
 ---
 
@@ -118,18 +120,20 @@ python lawyerh-rewrite-workbench/scripts/build_rewrite_workbench_v4.py --config 
 
 | 子项目 | 定位 | 独立协议 |
 |---|---|---|
-| [`lawyerh-rewrite-workbench/`](lawyerh-rewrite-workbench/README.md) | 多稿对照、逐句精校、段评、候选摘录与定稿导出 | [Custom MIT with Anthropic/Claude Restriction](LICENSE) |
-| [`huang-media-rewrite-arena/`](huang-media-rewrite-arena/README.md) | **黄律文案 Skill（现已更新至自然顺滑 v3.2 开源版）** + 引导式 5 步向导 + **五档打分 & 好/差段双向标注盲选看板** + **自动偏好数据库（JSONL）** + **1080w 长图导出** + 脱敏权重样例 `data/personal_weights_LAWH.json` | 自定义 MIT 修改版（见 [`LICENSE`](LICENSE)，排除 Anthropic/Claude） |
-| [`written-rigor-zh/`](written-rigor-zh/README.md) | **严谨中文书面语与去 AI 味 Skill**（源自同作者 [Terry0918/written-rigor-zh](https://github.com/Terry0918/written-rigor-zh) `2f039ec`）——适合法律文书、报告、业务说明与公文审校 | 自定义 MIT 修改版（见 [`written-rigor-zh/LICENSE`](written-rigor-zh/LICENSE)，排除 Anthropic/Claude） |
-| [`zhuque-ai-check/`](zhuque-ai-check/README.md) | **朱雀反 AI 检测独立模块**——与写作/盲测解耦，把任意 `runs/` 成稿打包为纯文本队列与回执 CSV，并汇总生成独立 HTML 对比看板（绝不绕过验证码/不伪造分数） | 自定义 MIT 修改版（见 [`LICENSE`](LICENSE)） |
+| [`lawyerh-hot-topic-radar/`](lawyerh-hot-topic-radar/README.md) | 热点监控台（Skill + 固定壳 HTML）：每日监控、一键选点生成派单 | [Custom MIT with Anthropic/Claude Restriction](LICENSE) |
+| [`lawyerh-media-rewrite/`](lawyerh-media-rewrite/README.md) | 自媒体改写与无损压缩 Skill：母盘 → 长视频 → 短视频，完整口语化少碎片 | [Custom MIT with Anthropic/Claude Restriction](LICENSE) |
+| [`lawyerh-rewrite-workbench/`](lawyerh-rewrite-workbench/README.md) | 多稿对照 v4.0.0：固定壳 + 数据分离、常显横滚、整段改写、逐句精校与定稿导出 | [Custom MIT with Anthropic/Claude Restriction](LICENSE) |
+| [`lawyerh-media-arena/`](lawyerh-media-arena/README.md) | 五档盲选大擂台 + 引导式向导 + 自动偏好数据库（JSONL）+ 1080w 长图导出 | [Custom MIT with Anthropic/Claude Restriction](LICENSE) |
+| [`lawyerh-written-rigor-zh/`](lawyerh-written-rigor-zh/README.md) | 公文与正式文章去 AI 味（完整自然 v2.1，含原 `written-rigor-zh` v1.11.0 快照） | [Custom MIT with Anthropic/Claude Restriction](LICENSE) |
+| [`lawyerh-zhuque-check/`](lawyerh-zhuque-check/README.md) | 朱雀反 AI 检测独立模块：纯文本队列、回执 CSV 与独立 HTML 报告 | [Custom MIT with Anthropic/Claude Restriction](LICENSE) |
 
 ## 交付与实测报告
 
 - [社交媒体 Skill 与盲测开源交付总报告](reports/社交媒体Skill与盲测开源交付总报告.md)
 - [Round7 45 篇真实盲评深度分析与个人风格权重报告（脱敏版）](reports/Round7_45篇真实盲评深度分析与个人风格权重报告.md)
-- [Round7 15 组 45 篇客观指标对比报告](huang-media-rewrite-arena/examples/round7_campus_ai/reports/Round7_全模型15组45篇对比报告.md)
-- [计算方法与权重说明（METHODS.md）](huang-media-rewrite-arena/METHODS.md)
-- [朱雀反 AI 检测 Round7 待测队列报告（45 篇待测）](zhuque-ai-check/reports/round7_batch/zhuque_report.md)
+- [Round7 15 组 45 篇客观指标对比报告](lawyerh-media-arena/examples/round7_campus_ai/reports/Round7_全模型15组45篇对比报告.md)
+- [计算方法与权重说明（METHODS.md）](lawyerh-media-arena/METHODS.md)
+- [朱雀反 AI 检测 Round7 待测队列报告（45 篇待测）](lawyerh-zhuque-check/reports/round7_batch/zhuque_report.md)
 
 ## 一分钟跑起来
 
@@ -137,25 +141,36 @@ python lawyerh-rewrite-workbench/scripts/build_rewrite_workbench_v4.py --config 
 git clone https://github.com/Terry0918/social-media-skill-LAWH.git
 cd social-media-skill-LAWH
 
-# 1) 体验「黄律文案擂台」五档盲选看板（含偏好库自动写入 JSONL）
-python huang-media-rewrite-arena/scripts/preference_server.py \
-  --dir huang-media-rewrite-arena/examples/round7_campus_ai \
-  --db-dir huang-media-rewrite-arena/local_db \
+# 0) 生成并打开极简「热点监控台」（只换 *_data.js 即可日常更新）
+python lawyerh-hot-topic-radar/scripts/build_hot_radar.py \
+  --data lawyerh-hot-topic-radar/examples/sample_radar/radar_sample.json \
+  --no-author \
+  --out output/hot_radar.html
+
+# 1) 体验「改写对比工作台 v4.0.0」（只换 board_data_*.js）
+python lawyerh-rewrite-workbench/scripts/build_rewrite_workbench_v4.py \
+  --config lawyerh-rewrite-workbench/examples/sample_v4/board.json \
+  --no-author \
+  --out output/demo_v4.html
+
+# 2) 体验「盲选大擂台」五档盲选看板（含偏好库自动写入 JSONL）
+python lawyerh-media-arena/scripts/preference_server.py \
+  --dir lawyerh-media-arena/examples/sample_blind_arena \
+  --db-dir lawyerh-media-arena/local_db \
   --port 8811
-# 打开 http://127.0.0.1:8811/demo_round7_5tier.html
 
-# 2) 用向导对你的新文章发起多 Agent / 多模型盲测
-python huang-media-rewrite-arena/scripts/wizard.py
+# 3) 用向导对你的新文章发起多 Agent / 多模型盲测
+python lawyerh-media-arena/scripts/wizard.py
 
-# 3) 生成 1080px 竖屏榜单长图（适配公众号 / 竖屏短视频）
-python huang-media-rewrite-arena/scripts/export_long_image.py \
+# 4) 生成 1080px 竖屏榜单长图（适配公众号 / 竖屏短视频）
+python lawyerh-media-arena/scripts/export_long_image.py \
   --summary-json <你的汇总统计.json> \
   --out leaderboard_1080w.png
 
-# 4) 独立打包待测稿件给朱雀反 AI 检测
-python zhuque-ai-check/scripts/prepare_zhuque_batch.py \
-  --runs-dir huang-media-rewrite-arena/examples/round7_campus_ai/runs \
-  --out-dir zhuque-ai-check/reports/round7_batch
+# 5) 独立打包待测稿件给朱雀反 AI 检测
+python lawyerh-zhuque-check/scripts/prepare_zhuque_batch.py \
+  --runs-dir lawyerh-media-arena/examples/round7_campus_ai/runs \
+  --out-dir lawyerh-zhuque-check/reports/round7_batch
 ```
 
 ## 许可说明（重要）
