@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>热点监控台</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="top-inner">
+    <div class="brand">
+      <span class="dot"></span>
+      <span>热点监控台</span>
+      <span class="mode-pill" id="modePill">连接中</span>
+    </div>
+    <nav class="seg" aria-label="主视图">
+      <button data-view="pool" class="on">热点池</button>
+      <button data-view="queue">预备题 <span id="queueCount">0</span></button>
+      <button data-view="channels">监控频道</button>
+    </nav>
+    <div class="top-actions">
+      <button id="btnAddItem">新增热点</button>
+      <button id="btnImport">导入 JSON</button>
+      <input type="file" id="fileImport" accept=".json" hidden>
+      <button id="btnHelp" aria-label="使用说明">?</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- 视图 1：热点池（先看全部，再按自选频道与关键词筛选） -->
+  <section id="viewPool">
+    <div class="filter-bar">
+      <div class="channel-chips" id="channelChips"></div>
+      <div class="filter-tools">
+        <input id="searchInput" type="search" placeholder="搜标题 / 摘要 / 来源…">
+        <select id="statusFilter" aria-label="状态筛选">
+          <option value="active">未忽略</option>
+          <option value="new">新发现</option>
+          <option value="queue">已入预备题</option>
+          <option value="done">已成稿</option>
+          <option value="ignored">已忽略</option>
+          <option value="all">全部状态</option>
+        </select>
+        <select id="sortSelect" aria-label="排序">
+          <option value="heat">热度优先</option>
+          <option value="time">最新优先</option>
+        </select>
+      </div>
+    </div>
+    <div class="list-head" id="poolMeta"></div>
+    <div class="article-list" id="poolList"></div>
+  </section>
+
+  <!-- 视图 2：预备题（选定后在此统一管理、导出并派单给当前会话或多 Agent） -->
+  <section id="viewQueue" hidden>
+    <div class="list-head">
+      <span id="queueMeta">预备题 0 条</span>
+      <div class="head-actions">
+        <button id="btnExportQueue" class="btn-plain">导出预备题 JSON</button>
+      </div>
+    </div>
+    <div class="article-list" id="queueList"></div>
+  </section>
+
+  <!-- 视图 3：监控频道（用户自定义任意行业主题与关键词，不再写死 AI） -->
+  <section id="viewChannels" hidden>
+    <div class="panel">
+      <div class="panel-head">
+        <b>自定义监控频道</b>
+        <span class="hint">可自由新增任意行业或主题频道（不限于 AI），启用/停用后热点池会同步联动筛选。</span>
+      </div>
+      <form id="channelForm" class="channel-form">
+        <input id="chName" required placeholder="频道名（如：AI合规 / 商业财经 / 出海电商）">
+        <input id="chKeywords" placeholder="关键词，用逗号分隔（如：大模型, 数据外包, 判例）">
+        <button type="submit" class="btn-accent">添加频道</button>
+      </form>
+      <div class="channel-table" id="channelTable"></div>
+    </div>
+  </section>
+</main>
+
+<!-- 新增热点弹窗 -->
+<dialog id="addDlg">
+  <div class="dlg-hdr"><strong>录入一条热点</strong><button class="btn-plain" data-close="addDlg">关闭</button></div>
+  <form id="addForm" class="dlg-body">
+    <label>标题<input id="addTitle" required placeholder="写清具体事件、冲突或数据"></label>
+    <div class="row2">
+      <label>所属频道<select id="addChannel"></select></label>
+      <label>热度（可留空）<input id="addHeat" type="number" min="0" max="100" placeholder="例如 88"></label>
+    </div>
+    <label>摘要<textarea id="addSummary" rows="2" placeholder="1-2 句交代核心事实与背景"></textarea></label>
+    <label>开场钩子<input id="addHook" placeholder="开场 2 秒就能抓人的反差或问题（选填）"></label>
+    <div class="row2">
+      <label>信源名称<input id="addSource" placeholder="例如：公开报道 / 官方公告"></label>
+      <label>原文链接<input id="addUrl" type="url" placeholder="https://...（选填）"></label>
+    </div>
+    <label>已核事实（每行一条）<textarea id="addFacts" rows="2" placeholder="只写已确认事实"></textarea></label>
+    <label>待核边界（每行一条）<textarea id="addPending" rows="2" placeholder="未证实或待跟进事项"></textarea></label>
+    <div class="dlg-ftr" style="padding:10px 0 0;border:0;">
+      <button type="button" class="btn-plain" data-close="addDlg">取消</button>
+      <button type="submit" class="btn-accent">保存到热点池</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- 派单弹窗（从热点池或预备题点开） -->
+<dialog id="dispatchDlg">
+  <div class="dlg-hdr"><strong id="dTitle">生成派单</strong><button class="btn-plain" data-close="dispatchDlg">关闭</button></div>
+  <div class="dlg-body">
+    <div class="opt-row">
+      <b>体裁：</b>
+      <label><input type="checkbox" id="chkArticle" checked> 公众号母盘</label>
+      <label><input type="checkbox" id="chkLong" checked> 长视频口播</label>
+      <label><input type="checkbox" id="chkShort" checked> 短视频口播</label>
+    </div>
+    <div class="opt-row">
+      <b>执行方式：</b>
+      <select id="dEngine">
+        <option value="当前会话">当前会话（默认）</option>
+        <option value="ZCode · 便宜优先">ZCode · 便宜优先</option>
+        <option value="Gemini">Gemini</option>
+        <option value="Claude Code">Claude Code</option>
+        <option value="WorkBuddy">WorkBuddy</option>
+        <option value="多 Agent 并发盲测">多 Agent 并发盲测</option>
+      </select>
+      <span class="hint">先写母盘 → 再压缩派生视频</span>
+    </div>
+    <textarea id="dPrompt" class="prompt-box" readonly></textarea>
+  </div>
+  <div class="dlg-ftr">
+    <button class="btn-plain" id="btnSaveDispatch">记录派单并标为生成中</button>
+    <button class="btn-accent" id="btnCopyDispatch">复制派单提示词</button>
+  </div>
+</dialog>
+
+<!-- 帮助弹窗 -->
+<dialog id="helpDlg">
+  <div class="dlg-hdr"><strong>使用说明</strong><button class="btn-plain" data-close="helpDlg">关闭</button></div>
+  <div class="dlg-body help-text">
+    <p><b>1. 标准固定工作台：</b>前端壳固定不变，只读写本地 JSON 数据（运行 <code>radar_server.py</code> 时自动落盘到 <code>data/</code>；直接双击离线打开时使用示例数据并存浏览器本地）。</p>
+    <p><b>2. 自由定义监控频道：</b>在「监控频道」中自由添加、停用或删除任意行业/主题与关键词，不局限于 AI 行业。</p>
+    <p><b>3. 标准流程：</b>热点池浏览与筛选 → 加入「预备题」→ 选定体裁与执行方式（默认当前会话）→ 生成派单交给 Agent 写稿 → 进入改写对比工作台精校。</p>
+  </div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+<script src="../examples/sample_radar/radar_data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

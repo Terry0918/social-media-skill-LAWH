@@ -5,15 +5,28 @@ license: Custom MIT with Anthropic/Claude Restriction
 metadata:
   author: "黄泰瑜（懂点技术的黄律师 / LAWH / Terry0918）"
   repo: "https://github.com/Terry0918/social-media-skill-LAWH"
-  version: "1.0.0"
+  version: "2.0.0"
   language: "zh-CN"
 ---
 
-# `lawyerh-hot-topic-radar`｜热点监控台 Skill 与极简工作台
+# `lawyerh-hot-topic-radar`｜标准热点监控工作台 v2.0（固定前端 + 本地持久化）
 
-> **定位**：把每天散落在各处的热点收进一个**固定模板 + 数据分离**的轻量 HTML 热点台：打开就能看“正在监控哪些热点”，点一下某条热点就能选定体裁与模型（**默认当前会话生成**，也可指定多 Agent 并发盲测），直接衔接到 `lawyerh-media-rewrite` 与 `lawyerh-rewrite-workbench` v4。
+> **定位**：彻底告别“每次让 AI 生成一个非标准一次性 HTML”。本模块提供固定不变的 **`app/` 前端壳 + 零依赖 `scripts/radar_server.py` 本地 JSON 持久化服务**：支持**自由定义任意行业监控频道与关键词（不限 AI）**，按标准流程 **`热点池 → 预备题 → 派单生成（默认当前会话 / 可选多 Agent）`** 稳定长期运行，再衔接 `lawyerh-media-rewrite` 与 `lawyerh-rewrite-workbench` v4。
 
-## 一、标准工作流（4 步闭环）
+## 一、推荐启动方式（标准在线持久化工作台）
+
+```bash
+python lawyerh-hot-topic-radar/scripts/radar_server.py \
+  --data-dir ./my_radar_data \
+  --port 8822
+# 打开 http://127.0.0.1:8822/
+```
+
+- 数据目录（建议置于仓库外）自动维护：`channels.json`（自选频道与关键词）、`items.json`（热点池与状态机）、`dispatches.jsonl`（派单记录，供编排器/Agent 直接消费）。
+- 无后端直接双击打开 `app/index.html` 时，自动回退为离线示例数据并保存在浏览器 `localStorage`。
+- 如需导出单份静态只读快照，仍可使用兼容脚本 `scripts/build_hot_radar.py`。
+
+## 二、标准工作流（4 步闭环）
 
 1. **采集 / 更新热点数据（`radar_data.json`）**
    - 按用户的监控词表（如 AI 合规、芯片/算力、开源工具、行业争议案例）拉取最新公开信源，整理成标准 JSON（字段见下文 Schema）。

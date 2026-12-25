@@ -4,20 +4,20 @@
 > **署名约定**：本套 `lawyerh-*` 系列 Skill 由黄泰瑜原创整理并开源，使用、二次修改或分享衍生模板时请保留作者署名与本仓库地址。  
 > **开源协议**：基于 MIT 修改的自定义协议（**明确排除 Anthropic 与 Claude**），详情见 [`LICENSE`](LICENSE) 与 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
 
-## 联系作者 / 交流合作（门面占位，待作者补齐真实联系方式）
+## 联系作者 / 交流合作
 
 | 渠道 | 信息 |
 |---|---|
-| **微信号** | `【待填写：微信号】` |
-| **联系电话** | `【待填写：联系电话】` |
-| **微信二维码** | `【待放入：docs/contact/wechat_qr.png】`（请勿伪造，作者确认后替换） |
+| **微信号** | `13580920607` |
+| **联系电话** | `13580920607` |
+| **微信二维码** | `【待放入：docs/contact/wechat_qr.png】` |
 | **GitHub** | https://github.com/Terry0918/social-media-skill-LAWH |
 
 ## `lawyerh-*` 全系统一目录结构（6 大模块）
 
 | 目录 | 定位 | 解决什么真实痛点 |
 |---|---|---|
-| **[`lawyerh-hot-topic-radar/`](lawyerh-hot-topic-radar/SKILL.md)** | **热点监控台（Skill + 轻量 HTML）** | **日常监控 + 一键选点起稿**：固定模板 + `window.RADAR_DATA` 数据分离，单行极简顶栏展示当前监控热点；点选后默认当前会话（或指定多 Agent）生成公众号/长视频/短视频派单提示词 |
+| **[`lawyerh-hot-topic-radar/`](lawyerh-hot-topic-radar/SKILL.md)** | **热点监控台 v2.0（标准固定工作台 + Skill）** | **告别一次性 HTML**：固定 `app/` 前端壳 + `radar_server.py` 本地 JSON 持久化；支持**自定义任意行业监控频道与关键词**（不限 AI），标准流转：`热点池 → 预备题 → 派单生成`（默认当前会话或指定多 Agent） |
 | **[`lawyerh-media-rewrite/`](lawyerh-media-rewrite/SKILL.md)** | **自媒体改写与无损压缩 Skill** | **专管自媒体口语化完整表达**：提炼自 `ZCode + 便宜优先` 实战，先立「公众号母盘」→ 重写压缩为「长视频（950–1,150 字）」与「短视频（380–440 字）」，保主语、少碎片、带旁证、去 AI 味 |
 | **[`lawyerh-rewrite-workbench/`](lawyerh-rewrite-workbench/SKILL.md)** | **改写对比工作台 v4.0.0** | **固定模板 + 数据分离的多列精校看板**：冻结首列原文台账、14px 常显横滚条 + 滚轮横滑、单行极简顶栏、五档评分、整段改写与逐句精校、本地 JSON 自动保存与定稿导出 |
 | **[`lawyerh-media-arena/`](lawyerh-media-arena/SKILL.md)** | **自媒体大擂台**（盲测打分 + 偏好沉淀 + 1080w 长图） | **同题多 Agent / 多模型遮名盲评**：测新工作台、新模型、新 Skill；五档打分 + 外层标黄批注 + 悬停速览，自动写本地 `JSONL` 偏好库 |
