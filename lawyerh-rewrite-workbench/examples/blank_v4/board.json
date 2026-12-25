@@ -1,0 +1,8 @@
+{
+  "topic": "填写主题",
+  "genre": "文章",
+  "versions": [
+    {"model": "底稿", "file": "00_底稿.md"},
+    {"model": "改写版", "file": "01_改写版.md"}
+  ]
+}

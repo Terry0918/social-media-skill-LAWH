@@ -1,0 +1,9 @@
+{
+  "topic": "窗边的一盆薄荷",
+  "genre": "生活随笔",
+  "versions": [
+    {"model": "底稿", "file": "00_底稿.md"},
+    {"model": "观察版", "file": "01_观察版.md"},
+    {"model": "简明版", "genre": "短文", "file": "02_简明版.md"}
+  ]
+}

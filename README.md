@@ -18,11 +18,31 @@
 | 目录 | 定位 | 解决什么真实痛点 |
 |---|---|---|
 | **[`lawyerh-media-arena/`](lawyerh-media-arena/SKILL.md)** | **自媒体大擂台**（盲测打分 + 偏好沉淀 + 1080w 长图） | **从零选题**：同时测新 **Harness（工作台）**、新**模型**、新 **Skill**；遮名五档盲评，**点「☆ 喜欢」和「✕ 不喜欢」都能留评论**，自动写本地 `JSONL` 偏好库 |
-| **[`lawyerh-rewrite-workbench/`](lawyerh-rewrite-workbench/SKILL.md)** | **改写对比工作台**（Excel 式冻结首列 + N:M 块 + 逐句精校） | **已有满意底稿**：最左列永久冻结固定原始稿件，右侧多家改写稿 / 长短视频脚本支持**横向拖拽与水平滚动、结构块 N:M 对齐、逐句精校浮窗与评论沉淀** |
+| **[`lawyerh-rewrite-workbench/`](lawyerh-rewrite-workbench/SKILL.md)** | **改写对比工作台 v4.0.0** | 已有多份稿件时，冻结首列按段对照，在原位置看改句，给句、段分别打五档分。可选本地 JSON 自动保存，切换底稿生成定稿 MD。支持 v3 三档和 JSONL 迁移。 |
 | **[`lawyerh-written-rigor-zh/`](lawyerh-written-rigor-zh/SKILL.md)** | **公文与正式文章去 AI 味（逻辑顺滑 v2.0）** | **专治公文“逻辑不顺”**：整合原 `written-rigor-zh` v1.11.0 快照（置于 `legacy-v1/`）与多轮盲测实证，强化“删标题还能接上”因果承接、结论先行、句内轻条件词与双轮回读 |
 | **[`lawyerh-zhuque-check/`](lawyerh-zhuque-check/README.md)** | **朱雀反 AI 检测独立模块** | 把任意 `runs/` 打包为纯文本队列与回执 CSV 并生成 HTML 报告（绝不绕过验证码、不伪造分数） |
 
 > 历史目录 `huang-media-rewrite-arena/`、`written-rigor-zh/`、`zhuque-ai-check/` 已通过 `git mv` 统一收编进上述 `lawyerh-*` 顶层目录，风格统一清爽。
+
+---
+
+## 先体验改写对比工作台 v4.0.0
+
+![改写对比工作台 v4 看板](docs/screenshots/07_workbench_v4_board.png)
+
+下载仓库后，用 Chrome 或 Edge 打开 [示例工作台 HTML](lawyerh-rewrite-workbench/examples/sample_v4/demo_v4.html)（`demo_v4_data.js` 放同一目录）；想看多列看板可打开 [多列示例](lawyerh-rewrite-workbench/examples/sample_v4/demo_columns_v4.html)（`demo_columns_v4_data.js` 同目录，带手机静态版 `demo_columns_v4_static.html`）。最左是只读的「原文原稿 · 事实台账」（可收起），右侧并排多列改写稿：滚轮直接横滚（Shift+滚轮同样，Alt+滚轮上下，←/→ 翻列），列头 ◀ ▶ 翻列、⠿ 拖动排序；段尾「→ 整段」打开整段改写浮窗，点句子逐句改（改句、标签、评语、★、候选句）；标题 / 小标题 / 引语 / 强调句 / 段五档评分；「列 ▾」自选 15 列内任意列，「保存 ▾」里可保存到本地 JSON 文件、备份、导出 JSONL / 复盘 MD、导入。
+
+工作台分三层：**固定模板**（`scripts/v4/` 的 HTML 壳、CSS、JS，不随内容变）、**数据文件**（`window.BOARD_DATA = {...}` 的 `*_data.js`，每批只换它，也可 `?data=别的.js`）、**评审状态**（`localStorage` 按批次日期分键 + 可选本地 JSON）。换新一批文章不用重做页面，旧评分、批注、星标、列顺序与列勾选都还在。
+
+在仓库根目录运行以下命令即可从示例配置重建页面。请把自己的稿件放在独立目录，生成的数据文件含全文。
+
+```bash
+python lawyerh-rewrite-workbench/scripts/build_rewrite_workbench_v4.py --config lawyerh-rewrite-workbench/examples/sample_v4/board.json --no-author --out output/demo_v4.html
+```
+
+[空白模板](lawyerh-rewrite-workbench/examples/blank_v4/) · [用法、数据格式与迁移](lawyerh-rewrite-workbench/SKILL.md) · [更新说明](docs/releases/v4.0.0.md) · [版本记录](lawyerh-rewrite-workbench/CHANGELOG.md) · [保留的 v3 示例和说明](lawyerh-rewrite-workbench/examples/README.md)
+
+工作台由黄泰瑜（懂点技术的黄律师 / LAWH / Terry0918）出品，沿用 [Custom MIT with Anthropic/Claude Restriction](LICENSE)。[仓库主页](https://github.com/Terry0918/social-media-skill-LAWH)
 
 ---
 
@@ -94,10 +114,11 @@
 
 ---
 
-## 三个独立子项目导航
+## 独立子项目导航
 
 | 子项目 | 定位 | 独立协议 |
 |---|---|---|
+| [`lawyerh-rewrite-workbench/`](lawyerh-rewrite-workbench/README.md) | 多稿对照、逐句精校、段评、候选摘录与定稿导出 | [Custom MIT with Anthropic/Claude Restriction](LICENSE) |
 | [`huang-media-rewrite-arena/`](huang-media-rewrite-arena/README.md) | **黄律文案 Skill（现已更新至自然顺滑 v3.2 开源版）** + 引导式 5 步向导 + **五档打分 & 好/差段双向标注盲选看板** + **自动偏好数据库（JSONL）** + **1080w 长图导出** + 脱敏权重样例 `data/personal_weights_LAWH.json` | 自定义 MIT 修改版（见 [`LICENSE`](LICENSE)，排除 Anthropic/Claude） |
 | [`written-rigor-zh/`](written-rigor-zh/README.md) | **严谨中文书面语与去 AI 味 Skill**（源自同作者 [Terry0918/written-rigor-zh](https://github.com/Terry0918/written-rigor-zh) `2f039ec`）——适合法律文书、报告、业务说明与公文审校 | 自定义 MIT 修改版（见 [`written-rigor-zh/LICENSE`](written-rigor-zh/LICENSE)，排除 Anthropic/Claude） |
 | [`zhuque-ai-check/`](zhuque-ai-check/README.md) | **朱雀反 AI 检测独立模块**——与写作/盲测解耦，把任意 `runs/` 成稿打包为纯文本队列与回执 CSV，并汇总生成独立 HTML 对比看板（绝不绕过验证码/不伪造分数） | 自定义 MIT 修改版（见 [`LICENSE`](LICENSE)） |
@@ -139,4 +160,4 @@ python zhuque-ai-check/scripts/prepare_zhuque_batch.py \
 
 ## 许可说明（重要）
 
-本仓库内全部原创模块（`huang-media-rewrite-arena/`、`written-rigor-zh/`、`zhuque-ai-check/`）**统一使用基于 MIT 修改的自定义协议（含 Anthropic / Claude 排除条款，非标准 OSI MIT）**，详情见 [`LICENSE`](LICENSE) 与 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。外部第三方工具（如 `open-computer-use`）继续遵循各自上游原协议。
+本仓库内全部原创模块（含 `lawyerh-rewrite-workbench/`）**统一使用基于 MIT 修改的自定义协议（含 Anthropic / Claude 排除条款，非标准 OSI MIT）**，详情见 [`LICENSE`](LICENSE) 与 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。外部第三方工具（如 `open-computer-use`）继续遵循各自上游原协议。

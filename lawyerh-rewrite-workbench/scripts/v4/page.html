@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<title><!-- TITLE --></title>
+<style><!-- STYLE --></style>
+</head>
+<body data-data-src="<!-- DATA_SRC -->">
+<noscript>
+<style>.topbar,.wrap,.basket,.modal,.hovercard,.toast{display:none!important}body{display:block!important;height:auto!important;overflow:auto!important}</style>
+<div class="noscript-box">
+  <b>当前预览器没有运行脚本，交互看板渲染不出来。</b>
+  <!-- NOSCRIPT -->
+  请用浏览器打开本文件（电脑 Chrome / Edge，手机浏览器），即可查看交互看板。
+</div>
+</noscript>
+<header class="topbar">
+  <div class="top-inner">
+    <div class="brand" id="brandTitle"></div>
+    <div class="controls">
+      <div class="seg" id="topicSeg" aria-label="题目"></div>
+      <div class="seg" id="viewSeg" aria-label="视图">
+        <button data-view="board">看板</button><button data-view="workbench">工作台</button><button data-view="overview">总览</button>
+      </div>
+      <button id="btnCopyFull" class="primary" title="复制当前题全部显示列（套用改写）">复制全文</button>
+      <button id="btnBasket" title="候选句篮子">候选句 <span id="basketCount">0</span></button>
+      <div class="menu-wrap">
+        <button id="btnColPanel" aria-haspopup="true" aria-expanded="false">列 <span id="colCount">6</span> ▾</button>
+        <div class="menu col-panel" id="colPanel" hidden>
+          <div class="cp-head"><b>列</b><span class="hint">工作台体裁</span><div class="seg small" id="genreSeg"></div><span class="spacer"></span><button id="btnColPanelClose" class="mini">收起</button></div>
+          <div class="menu-row" id="presetBar">
+            <button id="presetOwner" class="mini">业主序</button><button id="presetGenre" class="mini">该体裁全部列</button><button id="presetAll" class="mini">全部列</button>
+          </div>
+          <div class="cp-list" id="colList"></div>
+        </div>
+      </div>
+      <div class="menu-wrap">
+        <button id="btnSaveMenu" aria-haspopup="true" aria-expanded="false">保存 ▾</button>
+        <div class="menu save-menu" id="saveMenu" hidden>
+          <div class="menu-row"><button id="btnSaveFile" class="primary">保存到本地文件</button><button id="btnOpenFile">打开本地文件</button></div>
+          <div class="menu-row"><button id="btnDraft">我的定稿</button><button id="btnBackupJson">备份 JSON</button><button id="btnExportJsonl">导出 JSONL</button><button id="btnExportReview">复盘 MD</button></div>
+          <div class="menu-row"><button id="btnImport">导入 JSON / JSONL</button><input type="file" id="fileImport" accept=".jsonl,.json,.txt" hidden><button id="btnClearReview">清空评分</button></div>
+          <div class="save-status" id="saveStatus">仅浏览器本地</div>
+          <div class="prog" id="prog"></div>
+        </div>
+      </div>
+      <button id="btnHelp" title="帮助" aria-label="帮助">?</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="toolbar wb-toolbar" id="wbToolbar" hidden>
+    <label><input type="checkbox" id="colDraft" checked> 定稿列</label>
+    <label><input type="checkbox" id="wbDiff"> 差异</label>
+    <label><input type="checkbox" id="wbOnlyUnrated"> 只看未评</label>
+    <button id="wbPrev" title="上一块">←</button><button id="wbNext" title="下一块">→</button>
+    <span class="hint wb-cols" id="wbColsHint"></span>
+    <span class="spacer"></span>
+    <button id="wbLeft" title="向左看">◀ 左</button><button id="wbRight" title="向右看">右 ▶</button>
+    <button id="wbFit">适应宽度</button>
+  </div>
+  <section id="compareView" aria-label="对比列区">
+    <div class="compare" id="compare" tabindex="0"></div>
+  </section>
+  <section id="workbenchView" hidden><div class="wb-scroll" id="wbScroll" tabindex="0"></div></section>
+  <section id="overviewView" hidden></section>
+</main>
+<aside class="basket" id="basketPanel">
+  <div class="bk-head"><b>候选句篮子 <span id="bkNum">0</span></b><button id="btnCloseBasket">收起</button></div>
+  <div class="bk-tools"><button id="btnCopyAll" class="primary">复制全部</button><button id="btnExport">导出 Markdown</button><button id="btnClear">清空</button></div>
+  <div class="bk-list" id="bkList"></div>
+</aside>
+<div class="modal" id="dlg" hidden>
+  <div class="dlg-card" id="dlgCard">
+    <div class="dlg-head" id="dlgHead"><span id="dlgSrc"></span><button id="dlgClose">×</button></div>
+    <div class="dlg-loc" id="dlgLoc"></div>
+    <div class="dlg-orig" id="dlgOrig"></div>
+    <textarea id="dlgText" rows="4" spellcheck="false"></textarea>
+    <div class="dlg-rates" id="dlgRates"></div>
+    <div class="dlg-tags" id="dlgTags"></div>
+    <textarea id="dlgNote" rows="2" placeholder="评语（选填）"></textarea>
+    <div class="dlg-ops">
+      <button id="dlgStar">☆ 重点摘录</button>
+      <button id="dlgBasket">☆ 加入候选句</button>
+      <button id="dlgRestore">还原原句</button>
+      <button id="dlgPrev">‹ 上一句</button>
+      <button id="dlgNext">下一句 ›</button>
+      <button id="dlgSave" class="primary">保存并收起</button>
+    </div>
+    <div class="dlg-hint">逐句改写：改后句、五档评分（1–5）、标签、评语。Alt+← / → 上下句；Esc 保存并收起。</div>
+  </div>
+</div>
+<div class="modal" id="wholeDlg" hidden>
+  <div class="dlg-card wide" id="wCard">
+    <div class="dlg-head" id="wHead"><span id="wSrc"></span><button id="wClose">×</button></div>
+    <div class="dlg-loc" id="wLoc"></div>
+    <div class="dlg-lbl">整段原文</div>
+    <div class="dlg-orig" id="wOrig"></div>
+    <div class="dlg-lbl">改后整段（保存后整段替换显示；改回原文＝清除整段改写）</div>
+    <textarea id="wText" rows="8" spellcheck="false"></textarea>
+    <div class="dlg-lbl">整段评分（五档）</div>
+    <div class="dlg-rates" id="wRates"></div>
+    <textarea id="wNote" rows="2" placeholder="整段评语（选填）"></textarea>
+    <div class="dlg-ops">
+      <button id="wRestore">还原原段</button>
+      <button id="wClear">清除整段记录</button>
+      <button id="wClose2">取消</button>
+      <button id="wSave" class="primary">保存并收起</button>
+    </div>
+    <div class="dlg-hint">整段改写优先显示；清除后逐句改写重新生效。Esc 保存并收起｜Ctrl+Enter 保存。</div>
+  </div>
+</div>
+<div class="modal" id="draftModal" hidden>
+  <div class="dlg-card" id="draftCard">
+    <div class="dlg-head"><b>我的定稿</b><button id="draftClose">×</button></div>
+    <div class="dlg-loc" id="draftInfo"></div>
+    <div class="dlg-rates" id="draftBase"></div>
+    <textarea id="draftText" rows="16" readonly></textarea>
+    <div class="dlg-ops"><button id="draftCopy" class="primary">复制定稿</button><button id="draftExport">导出定稿 Markdown</button></div>
+    <div class="dlg-hint">定稿＝以所选底稿为准，整段改写优先、其余句子换成改后句，未改段落原样保留；不会改动原稿文件。</div>
+  </div>
+</div>
+<div class="modal" id="helpDlg" hidden>
+  <div class="dlg-card help-card">
+    <div class="dlg-head"><b>使用说明</b><button id="helpClose">×</button></div>
+    <div class="dlg-body">
+      <h4>看板</h4>
+      <ul>
+        <li>列区：<b>滚轮＝横向滚动</b>（Shift+滚轮、触摸板横滑同样）；<b>Alt+滚轮＝上下</b>；也可以直接拖动底部横向滚动条。</li>
+        <li>列头 ◀ ▶ 或按住 ⠿ 拖动排序；列头 ☆/★ 选定最终版；「列」菜单勾选显示列与调整顺序。</li>
+        <li>单击句子＝逐句精校与五档评分；每段末尾「→ 整段」＝整段改写浮窗；段下「段评」条与标题/小标题/引句/强调句下的评分条＝块评分。</li>
+        <li>最左「原文原稿 · 事实台账」只读参考，可收起 / 展开。</li>
+      </ul>
+      <h4>工作台 / 总览</h4>
+      <ul>
+        <li>工作台：按当前体裁把各列同段对齐，逐块改写与评分；「总览」汇总字数、进度与星标。</li>
+        <li>「复制全文」复制当前题显示列（套用改写）；卡片底部「复制本篇」复制单列。</li>
+      </ul>
+      <h4>保存</h4>
+      <ul>
+        <li>评分、批注、星标、列顺序与勾选自动存入浏览器本地（<code>localStorage</code>，按题目与列键）。</li>
+        <li>「保存到本地文件」选一个 JSON 后自动写盘；换电脑或换浏览器用「打开本地文件」或「导入 JSON / JSONL」。</li>
+        <li>「导出 JSONL」「复盘 MD」「备份 JSON」可单独备份。替换数据文件后旧评审仍在，只换正文与原文原稿。</li>
+      </ul>
+      <div class="help-meta" id="helpSub"></div>
+      <div class="help-meta"><span id="helpMeta"></span> <a id="helpRepo" target="_blank" rel="noopener noreferrer" hidden>项目仓库</a></div>
+    </div>
+  </div>
+</div>
+<div class="hovercard" id="hoverCard" hidden></div>
+<div class="toast" id="toast"></div>
+<!-- DATA -->
+<script>
+/* SCRIPT */
+</script>
+</body>
+</html>

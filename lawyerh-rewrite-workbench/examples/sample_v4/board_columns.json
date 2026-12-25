@@ -1,0 +1,26 @@
+{
+  "title": "窗边的一盆薄荷 · 多列看板",
+  "titleShort": "窗边的一盆薄荷",
+  "date": "2026-01-02",
+  "boardId": "20260102",
+  "topics": {
+    "A": {"label": "窗边的一盆薄荷", "short": "薄荷", "tab": "A · 薄荷", "note": "中性示例"}
+  },
+  "genres": {"sw": "生活随笔"},
+  "modelOrder": ["claude", "dsh_direct", "zcode"],
+  "models": {
+    "claude": {"tag": "Claude · 观察版", "short": "Claude", "sub": "观察版"},
+    "dsh_direct": {"tag": "DSH · 简明版", "short": "DSH", "sub": "简明版"},
+    "zcode": {"tag": "ZCode · 观察版", "short": "ZCode", "sub": "观察版"}
+  },
+  "defaultCols": ["sw|claude", "sw|zcode"],
+  "defaultTopic": "A",
+  "defaultGenre": "sw",
+  "ledger": {
+    "A": {"file": "00_底稿.md", "title": "原文原稿 · 事实台账", "source": "00_底稿.md ｜ 只读参考，不可评分"}
+  },
+  "cards": {
+    "A|sw": {"claude": "01_观察版.md", "dsh_direct": "02_简明版.md", "zcode": "01_观察版.md"}
+  },
+  "staticHref": "demo_columns_v4_static.html"
+}
