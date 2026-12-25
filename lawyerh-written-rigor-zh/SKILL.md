@@ -44,3 +44,6 @@ metadata:
 ## 四、复用工具与原版参考
 
 原版完整八步流程、载体规范、词库与 lint 脚本见本目录 [`legacy-v1/written-rigor-zh/`](legacy-v1/written-rigor-zh/README.md)（`scripts/lint_text.py`、`scripts/flow_check.py`、`scripts/personal_corpus.py`）。
+
+---
+<sub>维护者：黄泰瑜（软件工程背景、执业律师，《腾讯法律 AI 法律人应用白皮书》邀请主笔之一，专注计算机犯罪、数据与 AI 合规）· 致谢「法川」开源精神激励。</sub>

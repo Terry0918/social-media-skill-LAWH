@@ -36,3 +36,9 @@ metadata:
 - **短视频铁律**：不念数据表格、不甩内部黑话、不硬念英文仓库名，把事情讲顺讲清楚。
 
 > 若手里已有 1 篇满意底稿、想把改写稿和原稿做 Excel 式冻结首列横向对照，请改用同仓 **`lawyerh-rewrite-workbench`**。
+
+## 盲测结果沉淀与自愿贡献（默认只存本地）
+
+盲选评分结束后，可使用 [`lawyerh-media-rewrite/scripts/feedback_db.py`](../lawyerh-media-rewrite/scripts/feedback_db.py) 将导出的评分 JSONL 沉淀到本地专用数据库（`SQLite` / `JSONL` / `Excel CSV` / 脱敏 **`transparent_preview.md`**），记录所用 **`Agent / 模型 / 档位 / 评分 / 喜欢句型 / 明确拒绝的句型`**。
+
+向用户汇报结果时必须：① 用大白话解释哪些低分风格是大家做公众号、长视频、短视频普遍不喜欢的；② 先展示本地数据库与无敏感信息的「透明版」供核验；③ 询问是否愿意把这份脱敏参数贡献出来（采纳后登记进 [`CONTRIBUTORS.md`](../CONTRIBUTORS.md) 贡献者名单；不会用 GitHub 可直接加黄律师微信 **`13580920607`** 直传 `MD` / `CSV` / `JSON`）。详见 [`CONTRIBUTING_DATA.md`](../CONTRIBUTING_DATA.md)。

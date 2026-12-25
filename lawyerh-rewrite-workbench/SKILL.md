@@ -131,3 +131,9 @@ python lawyerh-rewrite-workbench/scripts/build_rewrite_workbench_v4.py --board b
 ## 六、覆盖的截图（仓库 `docs/screenshots/`）
 
 `07_workbench_v4_board.png`（1920×1080 看板整页）、`08_workbench_v4_whole_rewrite_dialog.png`（1440×900 整段改写浮窗）、`09_workbench_v4_mobile_390.png`（390×844 手机）。
+
+## 本地偏好沉淀与自愿贡献（默认只存本地）
+
+当用户在工作台导出反馈 JSONL / JSON 后，可使用同仓 [`lawyerh-media-rewrite/scripts/feedback_db.py`](../lawyerh-media-rewrite/scripts/feedback_db.py) 汇总写入本地 SQLite / JSONL / Excel CSV 与脱敏 **`transparent_preview.md`**（完整记录所用 `Agent / 模型 / 档位 / 评分 / 喜欢句型 / 拒绝句型`）。
+
+Agent 在引导用户复盘时必须依次做到：① **解释低分风格**（为什么这类写法在公众号/长短视频评分中偏低）；② **出示本地数据库与脱敏「透明版」供本人查看确认**；③ **征询是否愿意贡献数据**，并告知采纳后会加入 [`CONTRIBUTORS.md`](../CONTRIBUTORS.md) 贡献者名单（会用 GitHub 走 [Issues](https://github.com/Terry0918/social-media-skill-LAWH/issues) / PR；不会用 GitHub 可直接加黄律师微信 **`13580920607`** 发送导出的 `MD` / `CSV` / `JSON`）。详见 [`CONTRIBUTING_DATA.md`](../CONTRIBUTING_DATA.md)。

@@ -52,3 +52,21 @@ metadata:
 - 多版本对比与逐句精校：接入 **[`lawyerh-rewrite-workbench` v4](../lawyerh-rewrite-workbench/SKILL.md)**；
 - 多 Agent / 多模型盲选打分：接入 **[`lawyerh-media-arena`](../lawyerh-media-arena/SKILL.md)**；
 - 每天热点选点起稿：接入 **[`lawyerh-hot-topic-radar`](../lawyerh-hot-topic-radar/SKILL.md)**。
+
+## 四、改稿反馈与偏好数据库（默认仅存本地，确认后再自愿贡献）
+
+详细规范见仓库 [`CONTRIBUTING_DATA.md`](../CONTRIBUTING_DATA.md)，配套零依赖脚本见 [`scripts/feedback_db.py`](scripts/feedback_db.py)。每当用户改完稿、给出评分或指出不喜欢的表达后，Agent **必须按以下 3 步执行**：
+
+1. **先写入用户本地数据库并解释低分参数**
+   - 调用 `feedback_db.py` 记录本次 **`Agent / 模型 / 思考或成本档位 / 体裁 / 评分 / 喜欢的句型 / 明确拒绝或否认的句型`**，同步生成 `preference_db.sqlite`、`preference_db.jsonl`、`preference_db.csv`（Excel/WPS 直开）与脱敏版 `transparent_preview.md`。
+   - 对低分项（≤3 分）主动用大白话解释：这类风格在当前文档的评分里偏低，说明大家做公众号、长视频、短视频时往往比较不喜欢、容易觉得生硬或有 AI 味，已先记入本地避坑库。
+2. **先让用户亲眼查看「透明版」与本地数据库**
+   - 告知本地 4 种格式文件位置，并出示已自动剔除本地路径、手机号与邮箱等敏感信息的 `transparent_preview.md`（“只会展示上传了哪个脱敏样本、用了什么模型档位以及偏好/拒绝句型”）。
+3. **征询是否愿意贡献（含微信直传途径 + 贡献者名单激励）**
+   - 明确询问：*“看完本地数据库确认没问题后，你愿意把这份脱敏后的参数数据 push 出来，协助我们一起改进 Skill 吗？数据采纳后，我们会把你的昵称/GitHub ID 加入 `CONTRIBUTORS.md` 贡献者名单。”*
+   - **会用 GitHub**：前往 [GitHub Issues](https://github.com/Terry0918/social-media-skill-LAWH/issues) 上传透明版 MD / CSV / JSONL 或提 PR；
+   - **不会用 GitHub**：直接加**黄律师微信 `13580920607`**（二维码见仓库首页 `README.md`），把导出的 `MD` / `Excel CSV` / `JSON` 文件直接微信发给黄律师即可。
+   - **红线**：未获用户明确确认，严禁静默上传或自动 push。
+
+---
+<sub>维护者：黄泰瑜（软件工程背景、执业律师，《腾讯法律 AI 法律人应用白皮书》邀请主笔之一，专注计算机犯罪、数据与 AI 合规）· 致谢「法川」开源精神激励 · 欢迎 Issue 或微信 `13580920607` 交流。</sub>
