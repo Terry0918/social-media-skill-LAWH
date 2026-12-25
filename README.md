@@ -212,7 +212,45 @@ python lawyerh-media-rewrite/scripts/feedback_db.py \
 
 ## 八、致谢与开源寄语
 
-特别感谢 **「法川」** 的开源精神对我的持续激励与支持。正是看到同行愿意毫无保留地把方法、工具与经验开放出来，我才下定决心把这一整套从无数轮盲测、改稿和踩坑里打磨出来的 Skill 与工作台彻底整理开源，而不是锁在自己电脑里独自使用。
+### 特别致谢：「法穿」的开源精神激励
+
+特别感谢 **黄崧律师** 及其开源法律科技项目 **[`法穿 SI Copilot`（`Lawyer-ray/FachuanHybridSystem`）](https://github.com/Lawyer-ray/FachuanHybridSystem)**（GitHub 主页：[`github.com/Lawyer-ray`](https://github.com/Lawyer-ray)，“推动法律科技行业进步”）。正是看到同行律师愿意毫无保留地把方法、工具与工程经验开放出来，我才下定决心把这一整套从无数轮盲测、改稿和踩坑里打磨出来的 Skill 与工作台彻底整理开源，而不是锁在自己电脑里独自使用。
+
+### 逐项致谢本仓库引用与致敬的全部开源项目
+
+经全仓逐项核对，本仓库内代码、文档、规范与示例涉及的所有外部开源项目、第三方工具与公开来源逐一列明如下（**仅借鉴方法思路、调用说明或链接引用，未复制第三方代码、提示词或语料库**；各项目详细版本、许可文件与使用边界见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) 与 [`sources.md`](lawyerh-written-rigor-zh/legacy-v1/written-rigor-zh/references/sources.md)）：
+
+#### 1. 跨端自动化与基础运行依赖（2 项）
+
+| 项目 / 依赖 | 协议 | 用途与致谢 |
+|---|---|---|
+| **[`iFurySt/open-computer-use`](https://github.com/iFurySt/open-computer-use)**（npm: [`open-computer-use`](https://www.npmjs.com/package/open-computer-use) / `ocu`） | MIT | 感谢提供跨平台开源 Computer Use CLI 与 stdio MCP 服务，帮助本仓库支持在多 Agent 桌面客户端间自动化执行评测流程（本仓仅写安装与调用说明，不含其源码或二进制） |
+| **`Pillow`（PIL）** | 上游开源协议 | 感谢 Python 图像处理库支持 `lawyerh-media-arena/scripts/export_long_image.py` 导出 `1080px` 竖屏榜单长图（未内置源码） |
+
+#### 2. 中文写作、去 AI 味、公文与法律校对上游开源项目（11 项）
+
+均源自本仓库内置 `lawyerh-written-rigor-zh`（原 `written-rigor-zh`）的 [`references/sources.md`](lawyerh-written-rigor-zh/legacy-v1/written-rigor-zh/references/sources.md)，逐个致谢：
+
+| # | 项目 | 许可 | 启发与致谢 |
+|---|---|---|---|
+| 1 | **[`wocessade/gongwen-writing-skill`](https://github.com/wocessade/gongwen-writing-skill)** | MIT | 感谢启发“动笔前先选文种，想清楚收件人读完要办什么事”的起草顺序 |
+| 2 | **[`maoningwood/gongwen`](https://github.com/maoningwood/gongwen)** | MIT | 感谢提醒打开成品逐页核对中文字体与实际排版效果（通用模板参数不直接视为国标） |
+| 3 | **[`blader/humanizer`](https://github.com/blader/humanizer)** | MIT | 感谢提供按问题分类对读原句与改句、识别虚假对立、限定叠加和意义夸大的审校思路 |
+| 4 | **[`ai-zixun/humanizer-zh`](https://github.com/ai-zixun/humanizer-zh)** | MIT | 感谢启发在段落层面通读复核翻译腔、机械结尾和重复套话 |
+| 5 | **[`syydaniel/renwei`](https://github.com/syydaniel/renwei)** | MIT | 感谢启发初稿先定一句话主张与因果链、区分熟悉套话与最短路径压缩、对照改稿前后「一 + 量词」/连接词/逗号变化、积累本地表达库并防止改过头 |
+| 6 | **[`geekjourneyx/md2wechat-skill`](https://github.com/geekjourneyx/md2wechat-skill)** | 自定义 Source Available | 感谢参考编辑强度分级与对照方式（本仓独立定义轻校、标准、深改三档，无代码/提示词/词库移植） |
+| 7 | **[`Youchu-lawhub/gutachten-civil-case`](https://github.com/Youchu-lawhub/gutachten-civil-case)** | Apache 2.0 | 感谢启发从具体请求出发，逐项拆解可查明的成立条件、已知事实与可能异议 |
+| 8 | **[`K-Dense-AI/scientific-agent-skills`](https://github.com/K-Dense-AI/scientific-agent-skills)** | MIT | 感谢启发核查主张与原始证据是否相称、回到原始记录校对引文 |
+| 9 | **[`AiverAiva/zhlinter`](https://github.com/AiverAiva/zhlinter)** | MIT | 感谢启发按语境区分中英文标点、单位、符号和专名（仅提示，不全局硬改） |
+| 10 | **[`KKKKhazix/khazix-skills`](https://github.com/KKKKhazix/khazix-skills)** | MIT | 感谢 `khazix-writer` 启发原文与修改稿对照、分层自查与“读到卡顿回改”的复查方法 |
+| 11 | **[`KKKKhazix/human-writing`](https://github.com/KKKKhazix/human-writing)** | MIT | 感谢启发主干先出现、动作顺势承接、长定语拆开、朗读回看和“先保留成立部分”的句法工艺 |
+
+#### 3. 同作者基础开源项目、外部检测服务与公开示例来源
+
+- **同作者基础项目**：[`Terry0918/written-rigor-zh`](https://github.com/Terry0918/written-rigor-zh)（v1.11.0 完整快照保留于 [`lawyerh-written-rigor-zh/legacy-v1/written-rigor-zh/`](lawyerh-written-rigor-zh/legacy-v1/written-rigor-zh/README.md)；本仓内统一适用根目录自定义 MIT 修改版，排除 Anthropic 与 Claude）。
+- **外部反 AI 检测入口**：[腾讯朱雀 AI 检测助手](https://matrix.tencent.com/ai-detect/ai_gen_txt)（`lawyerh-zhuque-check/` 对接的公开合规检测入口，不含任何绕过登录/验证码/反爬代码）。
+- **公开示例议题来源**：感谢微信公众号「数字生命卡兹克」《AI正在校园里，制造一种新的不公平》（2026-12-21 [虎嗅网授权转载](https://www.huxiu.com/article/4915144.html)）作为 `round7_campus_ai` 改写对照的公开议题来源（版权归原作者所有，本仓仅保留结构化事实台账与来源链接，不含原作者整篇正文）。
+- **规范与方法参照**：另感谢《党政机关公文处理工作条例》与《党政机关公文格式》等公开标准、王泽鉴先生《民法学说与判例研究》的问题分析方法，以及公有领域英文小说对克制判断与句式控制的启发（具体链接见 [`sources.md`](lawyerh-written-rigor-zh/legacy-v1/written-rigor-zh/references/sources.md)）。
 
 也衷心感谢每一位 Star、提 Issue、分享脱敏偏好参数、以及在微信和评论区提出直白批评的朋友。好的工具从来不是一个人闭门写出来的，希望我们都能多一点开放分享的精神，把真实可用的中文 AI 写作与工作流生态越做越好。
 

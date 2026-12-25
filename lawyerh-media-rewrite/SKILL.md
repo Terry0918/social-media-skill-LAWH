@@ -69,4 +69,4 @@ metadata:
    - **红线**：未获用户明确确认，严禁静默上传或自动 push。
 
 ---
-<sub>维护者：黄泰瑜（软件工程背景、执业律师，《腾讯法律 AI 法律人应用白皮书》邀请主笔之一，专注计算机犯罪、数据与 AI 合规）· 致谢「法川」开源精神激励 · 欢迎 Issue 或微信 `13580920607` 交流。</sub>
+<sub>维护者：黄泰瑜（软件工程背景、执业律师，《腾讯法律 AI 法律人应用白皮书》邀请主笔之一，专注计算机犯罪、数据与 AI 合规）· 致谢黄崧律师「法穿」（[`Lawyer-ray/FachuanHybridSystem`](https://github.com/Lawyer-ray/FachuanHybridSystem)）及众开源项目启发 · 欢迎 Issue 或微信 `13580920607` 交流。</sub>
