@@ -4,175 +4,193 @@
 > **署名约定**：本套 `lawyerh-*` 系列 Skill 由黄泰瑜原创整理并开源，使用、二次修改或分享衍生模板时请保留作者署名与本仓库地址。  
 > **开源协议**：基于 MIT 修改的自定义协议（**明确排除 Anthropic 与 Claude**），详情见 [`LICENSE`](LICENSE) 与 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
 
-## 联系作者 / 交流合作
-
-| 渠道 | 信息 |
-|---|---|
-| **微信号** | `13580920607` |
-| **联系电话** | `13580920607` |
-| **微信二维码** | `【待放入：docs/contact/wechat_qr.png】` |
-| **GitHub** | https://github.com/Terry0918/social-media-skill-LAWH |
-
-## `lawyerh-*` 全系统一目录结构（6 大模块）
-
-| 目录 | 定位 | 解决什么真实痛点 |
-|---|---|---|
-| **[`lawyerh-hot-topic-radar/`](lawyerh-hot-topic-radar/SKILL.md)** | **热点监控台 v2.0（标准固定工作台 + Skill）** | **告别一次性 HTML**：固定 `app/` 前端壳 + `radar_server.py` 本地 JSON 持久化；支持**自定义任意行业监控频道与关键词**（不限 AI），标准流转：`热点池 → 预备题 → 派单生成`（默认当前会话或指定多 Agent） |
-| **[`lawyerh-media-rewrite/`](lawyerh-media-rewrite/SKILL.md)** | **自媒体改写与无损压缩 Skill** | **专管自媒体口语化完整表达**：提炼自 `ZCode + 便宜优先` 实战，先立「公众号母盘」→ 重写压缩为「长视频（950–1,150 字）」与「短视频（380–440 字）」，保主语、少碎片、带旁证、去 AI 味 |
-| **[`lawyerh-rewrite-workbench/`](lawyerh-rewrite-workbench/SKILL.md)** | **改写对比工作台 v4.0.0** | **固定模板 + 数据分离的多列精校看板**：冻结首列原文台账、14px 常显横滚条 + 滚轮横滑、单行极简顶栏、五档评分、整段改写与逐句精校、本地 JSON 自动保存与定稿导出 |
-| **[`lawyerh-media-arena/`](lawyerh-media-arena/SKILL.md)** | **自媒体大擂台**（盲测打分 + 偏好沉淀 + 1080w 长图） | **同题多 Agent / 多模型遮名盲评**：测新工作台、新模型、新 Skill；五档打分 + 外层标黄批注 + 悬停速览，自动写本地 `JSONL` 偏好库 |
-| **[`lawyerh-written-rigor-zh/`](lawyerh-written-rigor-zh/SKILL.md)** | **公文与正式文章去 AI 味（完整自然 v2.1）** | **专治公文“逻辑不顺、僵硬碎片”**：与自媒体 Skill 彻底分开；强化“删标题还能接上”、结论先行、完整主谓句、自然克制有人味与双轮回读 |
-| **[`lawyerh-zhuque-check/`](lawyerh-zhuque-check/README.md)** | **朱雀反 AI 检测独立模块** | 把任意 `runs/` 打包为纯文本队列与回执 CSV 并生成 HTML 报告（绝不绕过验证码、不伪造分数） |
-
-> 完整开源体验入口：[热点监控台示例](lawyerh-hot-topic-radar/examples/sample_radar/demo_hot_radar.html) · [改写对比工作台 v4 示例](lawyerh-rewrite-workbench/examples/sample_v4/demo_v4.html) · [多列看板示例](lawyerh-rewrite-workbench/examples/sample_v4/demo_columns_v4.html) · [盲选擂台纯净示例](lawyerh-media-arena/examples/sample_blind_arena/demo_arena_v33_sample.html)
+<p align="center">
+  <a href="https://github.com/Terry0918/social-media-skill-LAWH/issues">欢迎提 Issue / 反馈建议</a> ·
+  <a href="#一先看这张表你的场景该用哪个-skill">场景速查</a> ·
+  <a href="#二6-大-lawyerh--skill-逐个详解是什么--怎么用--交付什么">6 大模块详解</a> ·
+  <a href="#五同作者其他开源项目">更多开源项目</a> ·
+  <a href="#六联系作者与交流合作">联系作者</a>
+</p>
 
 ---
 
-## 先体验改写对比工作台 v4.0.0
+## 一、先看这张表：你的场景该用哪个 Skill？
+
+很多人第一次打开仓库容易晕，其实**按你手头在干哪一步选就行**，6 个模块各司其职、互不抢活：
+
+```mermaid
+flowchart LR
+    A["1. 找选题 / 盯热点<br/>lawyerh-hot-topic-radar"] --> B["2. 写稿 / 一鱼三吃压缩<br/>lawyerh-media-rewrite"]
+    B --> C["3. 多 AI 同题遮名盲测<br/>lawyerh-media-arena"]
+    B --> D["4. 多稿并排逐句精校<br/>lawyerh-rewrite-workbench v4"]
+    C --> D
+    D --> E["5. 反 AI 检测回执（可选）<br/>lawyerh-zhuque-check"]
+    F["写公文 / 法律文书 / 正式报告<br/>lawyerh-written-rigor-zh v2.1"] --> D
+```
+
+| 你此刻的真实场景 | 该用哪个模块 | 一句话区别 |
+|---|---|---|
+| 每天想盯多个行业的热点、筛出值得拍的题，点一下就发给 Agent 写稿 | **[`lawyerh-hot-topic-radar/`](lawyerh-hot-topic-radar/SKILL.md)** | 固定标准本地工作台（`热点池 → 预备题 → 派单`），支持**自定义任意行业频道与关键词**，不限 AI |
+| 有了一个选题或长素材，要写成**公众号长文 + 长视频口播 + 短视频口播** | **[`lawyerh-media-rewrite/`](lawyerh-media-rewrite/SKILL.md)** | 专管**自媒体口语化完整表达**：先立母盘，再无损压缩派生双视频，少碎片、有主语、去 AI 味 |
+| 手头有好几个 AI / 模型 / 提示词，想公平比比**哪个写得更像人话** | **[`lawyerh-media-arena/`](lawyerh-media-arena/SKILL.md)** | 遮名随机打乱 + 五档打分 + 好/差段双向留评 + 自动写本地 `JSONL` 偏好库 + `1080w` 长图 |
+| 已经生成了好几版改写稿，想**左右并排对着原稿逐段逐句挑毛病、改定稿** | **[`lawyerh-rewrite-workbench/`](lawyerh-rewrite-workbench/SKILL.md)** | **v4.0.0 固定壳 + 数据分离**：冻结原文台账、常显横滚、整段改写、逐句精校与本地 JSON 保存 |
+| 要写或改**公文、法律意见书、商业报告、正式邮件/方案**（不是自媒体） | **[`lawyerh-written-rigor-zh/`](lawyerh-written-rigor-zh/SKILL.md)** | 严谨现代书面中文：**无口播热梗**，专治逻辑断层、跳步硬转、僵硬无主语与假老练公文套话 |
+| 写完稿件，想独立打包丢去**朱雀反 AI 检测**并汇总统计报告 | **[`lawyerh-zhuque-check/`](lawyerh-zhuque-check/README.md)** | 与写作/盲测完全解耦：只生成待测纯文本队列、回执 CSV 与 HTML 报告（不绕验证码、不伪造分） |
+
+---
+
+## 二、6 大 `lawyerh-*` Skill 逐个详解（是什么 / 怎么用 / 交付什么）
+
+### 1. [`lawyerh-hot-topic-radar/`](lawyerh-hot-topic-radar/SKILL.md) — 标准热点监控工作台 v2.0
+
+- **它是什么**：告别“每次让 AI 生成一个一次性网页”的**固定前端壳 + 零依赖本地 JSON 持久化服务**（`app/` + `scripts/radar_server.py`）。
+- **适用场景**：每天盯多个领域热点（如 AI 合规、商业财经、出海电商、开源工具等），先全量汇聚到「热点池」，再按**自选频道与关键词**筛选，挑中的收入「预备题」，确认后一键生成派单提示词交给 **当前会话** 或指定多 Agent。
+- **不适用场景**：已确定具体底稿、只需要精校改句时，直接用 `lawyerh-rewrite-workbench`。
+- **怎么用**：
+  ```bash
+  # 推荐：启动标准本地持久化工作台（数据存在仓库外独立目录，支持刷新读回）
+  python lawyerh-hot-topic-radar/scripts/radar_server.py \
+    --data-dir ./my_radar_data \
+    --port 8822
+  # 浏览器打开 http://127.0.0.1:8822/
+
+  # 可选：离线导出单份纯净示例 HTML
+  python lawyerh-hot-topic-radar/scripts/build_hot_radar.py \
+    --data lawyerh-hot-topic-radar/examples/sample_radar/radar_sample.json \
+    --no-author --out output/hot_radar.html
+  ```
+- **直接体验**：[离线中性示例](lawyerh-hot-topic-radar/examples/sample_radar/demo_hot_radar.html)（无个人名与隐私）｜`channels.json` / `items.json` / `dispatches.jsonl` 持久化结构见 [`SKILL.md`](lawyerh-hot-topic-radar/SKILL.md)。
+
+---
+
+### 2. [`lawyerh-media-rewrite/`](lawyerh-media-rewrite/SKILL.md) — 自媒体改写与无损压缩 Skill
+
+- **它是什么**：一套专门面向自媒体的两段式写作与压缩规范，提炼自 **`ZCode + 便宜优先`** 多轮实战与真实盲评反馈。
+- **适用场景**：围绕同一个选题或热点素材，按 **「公众号母盘（完整证据与逻辑）→ 长视频口播（950–1,150 字，8–12 条旁证带出处）→ 短视频口播（380–440 字，4–5 条旁证，首句禁重复标题）」** 重写与无损压缩。
+- **不适用场景**：公文、合同、法律文书或正式报告（请用下面的 `lawyerh-written-rigor-zh`）。
+- **怎么用**：把 [`SKILL.md`](lawyerh-media-rewrite/SKILL.md) 装进你的 Agent Skill 目录（或直接把 `SKILL.md` + `references/` 附在任务提示词里），要求模型按阶段 1（只交母盘 + 事实核对）→ 阶段 2（由母盘派生双视频口播）执行。
+- **核心交付**：规范文档见 [`compression-pipeline.md`](lawyerh-media-rewrite/references/compression-pipeline.md)（压缩配额与红线）与 [`voice-and-completeness.md`](lawyerh-media-rewrite/references/voice-and-completeness.md)（补主语、少碎片电报体、删说明书腔、去假老练过渡词与 AI 套话）。
+
+---
+
+### 3. [`lawyerh-rewrite-workbench/`](lawyerh-rewrite-workbench/SKILL.md) — 改写对比工作台 v4.0.0
 
 ![改写对比工作台 v4 看板](docs/screenshots/07_workbench_v4_board.png)
 
-下载仓库后，用 Chrome 或 Edge 打开 [示例工作台 HTML](lawyerh-rewrite-workbench/examples/sample_v4/demo_v4.html)（`demo_v4_data.js` 放同一目录）；想看多列看板可打开 [多列示例](lawyerh-rewrite-workbench/examples/sample_v4/demo_columns_v4.html)（`demo_columns_v4_data.js` 同目录，带手机静态版 `demo_columns_v4_static.html`）。最左是只读的「原文原稿 · 事实台账」（可收起），右侧并排多列改写稿：滚轮直接横滚（Shift+滚轮同样，Alt+滚轮上下，←/→ 翻列），列头 ◀ ▶ 翻列、⠿ 拖动排序；段尾「→ 整段」打开整段改写浮窗，点句子逐句改（改句、标签、评语、★、候选句）；标题 / 小标题 / 引语 / 强调句 / 段五档评分；「列 ▾」自选 15 列内任意列，「保存 ▾」里可保存到本地 JSON 文件、备份、导出 JSONL / 复盘 MD、导入。
-
-工作台分三层：**固定模板**（`scripts/v4/` 的 HTML 壳、CSS、JS，不随内容变）、**数据文件**（`window.BOARD_DATA = {...}` 的 `*_data.js`，每批只换它，也可 `?data=别的.js`）、**评审状态**（`localStorage` 按批次日期分键 + 可选本地 JSON）。换新一批文章不用重做页面，旧评分、批注、星标、列顺序与列勾选都还在。
-
-在仓库根目录运行以下命令即可从示例配置重建页面。请把自己的稿件放在独立目录，生成的数据文件含全文。
-
-```bash
-python lawyerh-rewrite-workbench/scripts/build_rewrite_workbench_v4.py --config lawyerh-rewrite-workbench/examples/sample_v4/board.json --no-author --out output/demo_v4.html
-```
-
-[空白模板](lawyerh-rewrite-workbench/examples/blank_v4/) · [用法、数据格式与迁移](lawyerh-rewrite-workbench/SKILL.md) · [更新说明](docs/releases/v4.0.0.md) · [版本记录](lawyerh-rewrite-workbench/CHANGELOG.md) · [保留的 v3 示例和说明](lawyerh-rewrite-workbench/examples/README.md)
-
-工作台由黄泰瑜（懂点技术的黄律师 / LAWH / Terry0918）出品，沿用 [Custom MIT with Anthropic/Claude Restriction](LICENSE)。[仓库主页](https://github.com/Terry0918/social-media-skill-LAWH)
+- **它是什么**：固定模板（`scripts/v4/` 的 HTML 壳、CSS、JS）+ 独立数据文件（`window.BOARD_DATA`）分离的多列精校看板。**换新一批文章只换 `*_data.js`，旧评分、批注、星标、列顺序与列勾选全部保留。**
+- **适用场景**：你已经有了底稿与多份 AI/人工改写稿，希望像 Excel 一样冻结最左「原文原稿 · 事实台账」，右侧并排多列、鼠标滚轮直接横滚（底部常显 `14px` 滚动条），点段打开整段改写浮窗、点句逐句修改、对标题/小标题/引语/段落五档打分，并一键导出定稿 MD / 备份 JSON / 复盘 JSONL。
+- **怎么用**：
+  ```bash
+  # 从配置构建（示例为中性素材，无个人名）
+  python lawyerh-rewrite-workbench/scripts/build_rewrite_workbench_v4.py \
+    --config lawyerh-rewrite-workbench/examples/sample_v4/board.json \
+    --no-author \
+    --out output/demo_v4.html
+  ```
+- **直接体验**：[示例工作台](lawyerh-rewrite-workbench/examples/sample_v4/demo_v4.html) · [多列看板示例](lawyerh-rewrite-workbench/examples/sample_v4/demo_columns_v4.html)（含手机静态版 `demo_columns_v4_static.html`）· [空白模板](lawyerh-rewrite-workbench/examples/blank_v4/) · [v4.0.0 更新说明](docs/releases/v4.0.0.md)
 
 ---
 
-## 原理拆解：我们到底是怎么降低「AI 味」的？
-
-很多人只看总榜分数，最常问三个问题：**“你说的‘狠词’到底是什么？‘你×’又是什么？Skill 到底怎么降低 AI 味的？”** 这里直接摊开讲实话，不造黑话：
-
-![真实原句前后对比与4步降AI味原理](docs/screenshots/06_before_after_real_quotes.png)
-
-### 1. 先解释两个容易误解的旧指标
-- **「狠词（旧 `SHARP_VERBS`）」到底是什么？**：早期（Round6 后）手工整理的 24 个所谓“有网感/有劲词”，例如 `踩一脚刹车`、`拉通看`、`算一笔账`、`稳不过`、`卷不过`、`干不过`、`甩出来`、`摊到桌上`、`拆明白`、`干烧`、`卡脖子`、`交卷`、`红线`、`氪金` 等（完整词表见 [`scripts/build_arena_page.py`](huang-media-rewrite-arena/scripts/build_arena_page.py)）。**Round7 实测 61 条好段 vs 75 条差段后发现：两边出现频率都是 `0.49`（区分度 `1.00×`），彻底无效！** 更糟的是，模型把 `踩一脚刹车 / 拉通算三笔账` 当成固定口号满篇复读，反而制造了新的 AI 味。
-- **「对话（`你×`）」到底是什么？**：只是代码统计正文里 `“你”` 字出现了几次，用来粗看 AI 是在“居高临下播报新闻”还是“面对面聊天”。好段平均 `0.61` 次/段、差段 `0.39` 次/段（`1.56×`）。**但它只是辅助参考**，硬塞“你”字同样假；真正决定像不像人话的，是**具体数字 + 原话对白 + 顺滑逻辑**。
-
-### 2. 实际降低 AI 味的 4 步机制（Skill v3.2 怎么实现的）
-1. **先锁事实边界（不瞎编 + 不单开免责段）**：动笔前强制拆清「硬事实 / 待核边界 / 禁编红线」；把“据受访者回忆 / 可能”轻融在句内，**禁止**单开一段写“以下都是转述、不是我亲历”拖垮节奏。
-2. **双模式分流（不一套八股套所有题）**：热点锐评走**模式 A**（禁报出处腔、禁堆技术参数，用生活比喻讲结果）；案例故事走**模式 B**（先完整讲人与选择，再落规则与法律）。
-3. **砍套话 + 拉黑假老练 AI 过渡词**：自动扫除三类最容易出戏的句式：
-   - 典型 AI 腔：`值得注意的是`、`赋能`、`抓手`、`闭环`、`毋庸置疑`、`总而言之`、`希望对大家有帮助`、`大家好/今天我们来聊聊`；
-   - 显性及跨句对比套话：`不是……而是……`、`这不是……这是……`、`并非……只是……`、`与其说……不如说……`；
-   - 盲评实测高频翻车的假老练过渡词：`这一点得认`、`分寸咱得说清楚`、`分寸我也摆清楚`、`多留个心眼别碰红线就行`。
-4. **多轮回读自检 + 人工好/差段 JSONL 反馈闭环**：写完不直接交卷，强制执行第 2 遍回读改稿（实测同底模 `DeepSeek-Flash`，多轮回读的 `ZCode UI` 比单轮直出高出 **2.00–2.33 分**）；再把人亲手标出来的「喜欢/不喜欢」写回本地 `JSONL`，下一轮喂给 AI 持续进化。
-
-### 3. 真实原句对照（翻车 vs 好段）
-
-| 类型 | 真实原句切片（未美化） | 为什么这样判 |
-|---|---|---|
-| **差段（旧口号反噬）** | “最后，我作为律师，得给你踩一脚刹车。” | 机械复读旧推荐词 + 硬端架子 |
-| **差段（报三笔账）** | “拉通看下来，这事至少有三笔账。第一笔是技术账……第二笔是规则账……” | 哪怕总榜冠军稿，套公式照样被标红 |
-| **差段（假老练 AI 腔）** | “模型强归强，这一点得认。” / “当然，分寸咱得说清楚。” | 评审原话批注：“什么什么得认，这就是标准的 AI 味啊” |
-| **差段（单开免责段）** | “文章里有几位学生，我按自己的理解重新讲一遍，都只是转述，不是我亲历的事。” | 啰嗦免责，打断阅读与口播节奏 |
-| **好段（具体+情绪）** | “这些Token，在充得起ChatGPT Pro的人眼里可能根本不算什么，落到这位同学身上，却是一天一天的自由。” | 具体对比落到人身上，克制有后劲 |
-| **好段（原话+轻边界）** | “小贺说，直接给我CPU干烧了，至于吗，至于吗。据小贺回忆，那组最终分数比小贺那组高了快10分。” | 鲜活原话直出，“据回忆”轻融句内 |
-| **好段（大白话比喻）** | “以前咱使唤 AI，特像带了个每天失忆的实习生。窗口一关全忘……现在它开始带出更聪明的徒弟。” | 零术语，一秒听懂技术变化 |
-
----
-
-## 真实盲测成绩与截图一览（Round6 → Round7 → Round8 → v3.2）
-
-### 1. Round7：15 个模型/工作台 × 3 体裁 = 45 篇五档盲评总榜（`1080w` 导出长图）
-
-- **核心结论**：挂载 Skill 后 **14/14 组**零禁用词、零冒充亲历；同底模 `DeepSeek-Flash` 下，**`ZCode UI`（4.33/5）比无 Skill 对照组（1.67/5）高出 2.66 分，比单轮直出高出 2.00–2.33 分**。
-- **反直觉发现**：旧「狠词计数」区分度为 `1.00×`（彻底失效），真正拉分的是**具体数字（2.56×）、带引号原话（2.38×）、自然条件词（1.57×）、`你` 字对话感（1.56×）**；而 `AI味重` 占了全部差段的 **84%（63/75）**。
-
-![Round7 15模型盲评总榜长图](docs/screenshots/01_round7_leaderboard_1080w.png)
-
-### 2. 五档盲选 + 好/差段双向标注界面实拍
-
-一键切换赛道、逐篇五档打分、段落悬浮标「喜欢 / 不喜欢」、查看透明规则与词库、导出 **`1080w` 竖屏长图 PNG / 偏好 JSONL / Markdown 报告**。
+### 4. [`lawyerh-media-arena/`](lawyerh-media-arena/SKILL.md) — 自媒体盲选大擂台
 
 ![Round7 五档盲选界面实拍](docs/screenshots/02_round7_5tier_ui.png)
 
-### 3. Round6：六赛道独立盲选揭晓汇总（22 条好段）
+- **它是什么**：同题并发盲测与个人偏好沉淀工作台。把多个模型 / 多个 Agent / 多套 Skill 的稿件藏起作者名并随机打乱顺序，供你公平打分并沉淀自己的好/差段偏好库。
+- **适用场景**：① 评估新搭的 **Harness（工作台）**；② 盲测刚发布的新**模型**；③ 验证新改的 **Skill / 提示词** 到底是变好了还是改碎了。
+- **核心能力**：五档独立打分（最好 5 → 差 1）、点「喜欢/不喜欢」均可留评语、支持**外层标黄/红条/绿条着色 + 句级 `<mark>` 高亮 + 悬停秒出速览卡片**、`单篇精评 / 快速 2 篇 / 快速 3 篇`（可固定最左翻页）、自动写本地 `JSONL` 偏好库、导出 `1080w` 竖屏榜单长图。
+- **怎么用**：
+  ```bash
+  # 启动盲选看板（纯净中性咖啡示例，无个人名）
+  python lawyerh-media-arena/scripts/preference_server.py \
+    --dir lawyerh-media-arena/examples/sample_blind_arena \
+    --db-dir lawyerh-media-arena/local_db \
+    --port 8811
 
-爆款二创改写场景下，V1/V2 短视频、长视频、公众号六个赛道独立打乱盲选，手动揭晓后展示真实底模映射。
+  # 用引导式向导发起你自己的多 Agent / 多模型盲测
+  python lawyerh-media-arena/scripts/wizard.py
 
-![Round6 六赛道盲选揭晓汇总](docs/screenshots/03_round6_6track_revealed.png)
-
-### 4. Round8 V4：从零写热点盲测（诚实复盘为什么翻车）
-
-不回避低分：当我们把冷冰冰的参数台账直接喂给模型从零写热点时，4 组均分跌到 `1.33–2.67/5`（11 好段 / 44 差段）。正是通过这轮差段批注，抓出了“报出处腔、参数轰炸、假老练 AI 过渡词（`这一点得认` / `分寸咱得说清楚`）”三大病根。
-
-![Round8 V4 热点五档盲选看板](docs/screenshots/04_round8_v4_scoreboard.png)
-
-### 5. v3.2 自然气口对照台（实录原稿 vs 去碎句扩顺版）
-
-结合 6 分 48 秒真人实录声学拆解与 `v3.1` 偏碎纠偏，最终定型为 **`自然顺滑模式 v3.2`**：拒绝长难句播报腔，也不硬剁成干瘪电报体。
-
-![v3.2 自然气口对照台](docs/screenshots/05_v32_natural_flow_workbench.png)
+  # 导出 1080px 竖屏榜单长图（适配公众号 / 竖屏短视频）
+  python lawyerh-media-arena/scripts/export_long_image.py \
+    --summary-json <汇总统计.json> \
+    --out leaderboard_1080w.png
+  ```
+- **直接体验**：[纯净盲选示例](lawyerh-media-arena/examples/sample_blind_arena/demo_arena_v33_sample.html)（3 匿名示例 × 3 赛道 = 9 稿）· [计算方法与权重说明](lawyerh-media-arena/METHODS.md)
 
 ---
 
-## 独立子项目导航
+### 5. [`lawyerh-written-rigor-zh/`](lawyerh-written-rigor-zh/SKILL.md) — 公文与正式文章去 AI 味（完整自然 v2.1）
 
-| 子项目 | 定位 | 独立协议 |
-|---|---|---|
-| [`lawyerh-hot-topic-radar/`](lawyerh-hot-topic-radar/README.md) | 热点监控台（Skill + 固定壳 HTML）：每日监控、一键选点生成派单 | [Custom MIT with Anthropic/Claude Restriction](LICENSE) |
-| [`lawyerh-media-rewrite/`](lawyerh-media-rewrite/README.md) | 自媒体改写与无损压缩 Skill：母盘 → 长视频 → 短视频，完整口语化少碎片 | [Custom MIT with Anthropic/Claude Restriction](LICENSE) |
-| [`lawyerh-rewrite-workbench/`](lawyerh-rewrite-workbench/README.md) | 多稿对照 v4.0.0：固定壳 + 数据分离、常显横滚、整段改写、逐句精校与定稿导出 | [Custom MIT with Anthropic/Claude Restriction](LICENSE) |
-| [`lawyerh-media-arena/`](lawyerh-media-arena/README.md) | 五档盲选大擂台 + 引导式向导 + 自动偏好数据库（JSONL）+ 1080w 长图导出 | [Custom MIT with Anthropic/Claude Restriction](LICENSE) |
-| [`lawyerh-written-rigor-zh/`](lawyerh-written-rigor-zh/README.md) | 公文与正式文章去 AI 味（完整自然 v2.1，含原 `written-rigor-zh` v1.11.0 快照） | [Custom MIT with Anthropic/Claude Restriction](LICENSE) |
-| [`lawyerh-zhuque-check/`](lawyerh-zhuque-check/README.md) | 朱雀反 AI 检测独立模块：纯文本队列、回执 CSV 与独立 HTML 报告 | [Custom MIT with Anthropic/Claude Restriction](LICENSE) |
+- **它是什么**：源自同作者独立开源项目 [`Terry0918/written-rigor-zh`](https://github.com/Terry0918/written-rigor-zh)（完整 v1.11.0 快照保留于 [`legacy-v1/written-rigor-zh/`](lawyerh-written-rigor-zh/legacy-v1/written-rigor-zh/README.md)），并融合多轮真实写作盲测升级至 **v2.1**。
+- **适用场景**：公文、法律意见书、分析报告、正式邮件、项目方案、制度与对外说明。重点解决 **“逻辑不顺、跳步硬转、僵硬无主语、电报体碎片、防御免责垃圾段、假老练过渡词”**。
+- **与自媒体 Skill 的边界**：不引入口播热梗与调侃，保持严谨、平实、克制且“像专业负责人当面交代事情”的现代中文书面语。
+- **怎么用**：加载 [`SKILL.md`](lawyerh-written-rigor-zh/SKILL.md) 与 [`logic-flow-and-anti-ai-v2.md`](lawyerh-written-rigor-zh/references/logic-flow-and-anti-ai-v2.md)；配套检查脚本（`lint_text.py` / `flow_check.py` / `personal_corpus.py`）位于 `legacy-v1/written-rigor-zh/scripts/`。
 
-## 交付与实测报告
+---
 
-- [社交媒体 Skill 与盲测开源交付总报告](reports/社交媒体Skill与盲测开源交付总报告.md)
-- [Round7 45 篇真实盲评深度分析与个人风格权重报告（脱敏版）](reports/Round7_45篇真实盲评深度分析与个人风格权重报告.md)
-- [Round7 15 组 45 篇客观指标对比报告](lawyerh-media-arena/examples/round7_campus_ai/reports/Round7_全模型15组45篇对比报告.md)
-- [计算方法与权重说明（METHODS.md）](lawyerh-media-arena/METHODS.md)
-- [朱雀反 AI 检测 Round7 待测队列报告（45 篇待测）](lawyerh-zhuque-check/reports/round7_batch/zhuque_report.md)
+### 6. [`lawyerh-zhuque-check/`](lawyerh-zhuque-check/README.md) — 朱雀反 AI 检测独立模块
 
-## 一分钟跑起来
+- **它是什么**：与写作、盲测完全解耦的独立检测辅助模块，用于批量整理待测文本队列与统计回执结果。
+- **适用场景**：想把任意 `runs/` 成稿规范打包送往朱雀等反 AI 检测工具记录真实检测结果、生成独立 HTML 对比报表（绝不绕过登录/验证码，未检测一律如实标“待测”）。
+- **怎么用**：
+  ```bash
+  python lawyerh-zhuque-check/scripts/prepare_zhuque_batch.py \
+    --runs-dir <你的稿件目录> \
+    --out-dir <输出队列目录>
+  ```
 
-```bash
-git clone https://github.com/Terry0918/social-media-skill-LAWH.git
-cd social-media-skill-LAWH
+---
 
-# 0) 生成并打开极简「热点监控台」（只换 *_data.js 即可日常更新）
-python lawyerh-hot-topic-radar/scripts/build_hot_radar.py \
-  --data lawyerh-hot-topic-radar/examples/sample_radar/radar_sample.json \
-  --no-author \
-  --out output/hot_radar.html
+## 三、降 AI 味原理与真实盲测成绩（为什么这样做管用）
 
-# 1) 体验「改写对比工作台 v4.0.0」（只换 board_data_*.js）
-python lawyerh-rewrite-workbench/scripts/build_rewrite_workbench_v4.py \
-  --config lawyerh-rewrite-workbench/examples/sample_v4/board.json \
-  --no-author \
-  --out output/demo_v4.html
+![真实原句前后对比与4步降AI味原理](docs/screenshots/06_before_after_real_quotes.png)
 
-# 2) 体验「盲选大擂台」五档盲选看板（含偏好库自动写入 JSONL）
-python lawyerh-media-arena/scripts/preference_server.py \
-  --dir lawyerh-media-arena/examples/sample_blind_arena \
-  --db-dir lawyerh-media-arena/local_db \
-  --port 8811
+1. **旧“狠词”指标已证伪**：早期手工整理的 24 个网感词（旧 `SHARP_VERBS`，如 `踩一脚刹车 / 拉通看三笔账`）在 Round7（61 条好段 vs 75 条差段）中出现频率两边都是 `0.49`（区分度 `1.00×`），**硬塞口号反而制造新的 AI 味**。
+2. **真正拉开差距的要素**：具体数字（`2.56×`）、带引号原话（`2.38×`）、句内轻条件词（`1.57×`）、完整主谓句与自然因果承接，以及**第 2 轮独立回读改稿**（同底模 `DeepSeek-Flash` 下多轮回读的 `ZCode UI` 比单轮直出高出 **2.00–2.33 分**）。
+3. **更多实测截图与报告**：
+   - [Round7 15 模型 45 篇总榜长图](docs/screenshots/01_round7_leaderboard_1080w.png) · [深度分析与风格权重报告（脱敏版）](reports/Round7_45篇真实盲评深度分析与个人风格权重报告.md)
+   - [Round6 六赛道盲选揭晓](docs/screenshots/03_round6_6track_revealed.png) · [Round8 V4 从零写热点复盘](docs/screenshots/04_round8_v4_scoreboard.png) · [v3.2 自然气口对照台](docs/screenshots/05_v32_natural_flow_workbench.png)
+   - [社交媒体 Skill 与盲测开源交付总报告](reports/社交媒体Skill与盲测开源交付总报告.md) · [朱雀待测队列示例](lawyerh-zhuque-check/reports/round7_batch/zhuque_report.md)
 
-# 3) 用向导对你的新文章发起多 Agent / 多模型盲测
-python lawyerh-media-arena/scripts/wizard.py
+---
 
-# 4) 生成 1080px 竖屏榜单长图（适配公众号 / 竖屏短视频）
-python lawyerh-media-arena/scripts/export_long_image.py \
-  --summary-json <你的汇总统计.json> \
-  --out leaderboard_1080w.png
+## 四、欢迎 Issue / PR / 一起改进
 
-# 5) 独立打包待测稿件给朱雀反 AI 检测
-python lawyerh-zhuque-check/scripts/prepare_zhuque_batch.py \
-  --runs-dir lawyerh-media-arena/examples/round7_campus_ai/runs \
-  --out-dir lawyerh-zhuque-check/reports/round7_batch
-```
+这个项目仍在持续实战迭代中，非常欢迎你通过以下方式参与：
+
+- **提交 Bug / 界面优化建议**：前往 [GitHub Issues](https://github.com/Terry0918/social-media-skill-LAWH/issues) 提单（附复现步骤、浏览器截图或控制台报错更便于快速修复）。
+- **分享你的盲测样本 / 行业模板**：欢迎提交不含个人隐私与真实客户信息的**中性示例包**、新行业监控频道预设，或新的改写压缩规则 PR。
+- **提出新场景需求**：如果你在做播客脚本、小红书图文、跨境出海内容或其他垂类工作流，欢迎在 Issue 留言说说痛点，我会优先考虑收进 `lawyerh-*` 套装。
+
+> 提交 PR 前请自检：① 不包含真实姓名、手机号、私人聊天记录或 API Key；② 新增示例保持零隐私中性素材；③ 沿用仓库现有许可条款并保留作者署名。
+
+---
+
+## 五、同作者其他开源项目
+
+除本仓库外，我还开源了以下面向 **中文写作、企业数据合规与民商事执行律师** 的实用项目，欢迎一起 Star / Issue：
+
+| 项目 | 简介 |
+|---|---|
+| **[`social-media-skill-LAWH`](https://github.com/Terry0918/social-media-skill-LAWH)**（本仓） | `lawyerh-*` 自媒体热点监控、改写压缩、多 Agent 盲测与对比工作台 6 模块套装 |
+| **[`written-rigor-zh`](https://github.com/Terry0918/written-rigor-zh)** | 严谨中文书面语与交付质量 Skill：拆解、计划、分析、耦合、生成、审校 |
+| **[`DataPass`](https://github.com/Terry0918/DataPass)** | 渡数 · 中文离线 GDPR 工作台：企业分步填报、律师复核、数据流筛查与可导出工作底稿 |
+| **[`zhixingbao-open`](https://github.com/Terry0918/zhixingbao-open)** | 执行宝开源版：企业背调 + 执行中心分析，财产线索四轮递进方法论、六道成本闸门、FastAPI 前后端与背调 Skill |
+| **[`enforcement-lawyer-advisory-suite`](https://github.com/Terry0918/enforcement-lawyer-advisory-suite)** | 执行律师专家顾问团：面向中国民商事执行律师的 7 个可独立安装 Skill 套件（按证据等级标注，不编造引文与页码） |
+
+---
+
+## 六、联系作者与交流合作
+
+| 渠道 | 信息 |
+|---|---|
+| **作者** | 黄泰瑜（懂点技术的黄律师 / `lawyerh` / `LAWH` / `Terry0918`） |
+| **微信号** | `13580920607` |
+| **联系电话** | `13580920607` |
+| **GitHub** | https://github.com/Terry0918/social-media-skill-LAWH |
+| **微信二维码** | <img src="docs/contact/wechat_qr.png" width="210" alt="黄律师微信二维码（广东 东莞）" /> |
+
+---
 
 ## 许可说明（重要）
 
-本仓库内全部原创模块（含 `lawyerh-rewrite-workbench/`）**统一使用基于 MIT 修改的自定义协议（含 Anthropic / Claude 排除条款，非标准 OSI MIT）**，详情见 [`LICENSE`](LICENSE) 与 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。外部第三方工具（如 `open-computer-use`）继续遵循各自上游原协议。
+本仓库内全部原创模块**统一使用基于 MIT 修改的自定义协议（含 Anthropic / Claude 排除条款，非标准 OSI MIT）**，详情见 [`LICENSE`](LICENSE) 与 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。外部第三方工具继续遵循各自上游原协议。
