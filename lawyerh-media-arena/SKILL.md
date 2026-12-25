@@ -41,4 +41,4 @@ metadata:
 
 盲选评分结束后，可使用 [`lawyerh-media-rewrite/scripts/feedback_db.py`](../lawyerh-media-rewrite/scripts/feedback_db.py) 将导出的评分 JSONL 沉淀到本地专用数据库（`SQLite` / `JSONL` / `Excel CSV` / 脱敏 **`transparent_preview.md`**），记录所用 **`Agent / 模型 / 档位 / 评分 / 喜欢句型 / 明确拒绝的句型`**。
 
-向用户汇报结果时必须：① 用大白话解释哪些低分风格是大家做公众号、长视频、短视频普遍不喜欢的；② 先展示本地数据库与无敏感信息的「透明版」供核验；③ 询问是否愿意把这份脱敏参数贡献出来（采纳后登记进 [`CONTRIBUTORS.md`](../CONTRIBUTORS.md) 贡献者名单；不会用 GitHub 可直接加黄律师微信 **`13580920607`** 直传 `MD` / `CSV` / `JSON`）。详见 [`CONTRIBUTING_DATA.md`](../CONTRIBUTING_DATA.md)。
+向用户汇报结果时必须：① 用大白话解释哪些低分风格是大家做公众号、长视频、短视频普遍不喜欢的；② 先展示本地数据库与无敏感信息的「透明版」供核验；③ 鼓励在共享使用一段时间后自愿公开脱敏原数据，并询问是否愿意分享出来协助改进（核验更新后将记录你的信息，把你加入 [`CONTRIBUTORS.md`](../CONTRIBUTORS.md) **共同维护者 / 贡献者名单**，支持自愿留下联系方式；不会用 GitHub 可直接加黄律师微信 **`13580920607`** 发送 `MD` / `CSV` / `JSON` 文档）。详见 [`CONTRIBUTING_DATA.md`](../CONTRIBUTING_DATA.md)。

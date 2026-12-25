@@ -46,4 +46,4 @@ metadata:
 原版完整八步流程、载体规范、词库与 lint 脚本见本目录 [`legacy-v1/written-rigor-zh/`](legacy-v1/written-rigor-zh/README.md)（`scripts/lint_text.py`、`scripts/flow_check.py`、`scripts/personal_corpus.py`）。
 
 ---
-<sub>维护者：黄泰瑜（软件工程背景、执业律师，《腾讯法律 AI 法律人应用白皮书》邀请主笔之一，专注计算机犯罪、数据与 AI 合规）· 致谢黄崧律师「法穿」（[`Lawyer-ray/FachuanHybridSystem`](https://github.com/Lawyer-ray/FachuanHybridSystem)）及众开源项目启发。</sub>
+<sub>维护者：黄泰瑜（科思 AI｜FDE 工程师，执业律师，欧盟 GDPR 认证 DPO，《法律人AI应用场景指南——腾讯AI法律应用实践白皮书》作者）· 致谢黄崧律师「法穿」（[`Lawyer-ray/FachuanHybridSystem`](https://github.com/Lawyer-ray/FachuanHybridSystem)）及众开源项目启发。</sub>
